@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="Sipacapa Conecta · Directorio de comercios, marketplace, empleos, transporte y comunidad de Sipacapa, San Marcos, Guatemala.">
+  <meta name="theme-color" content="#0f3b5e">
+  <title>Sipacapa Conecta · V4 Final</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%94%3C/text%3E%3C/svg%3E">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+  <style>
+    /* ============ DESIGN TOKENS ============ */
+    :root {
+      --primary: #0f3b5e;
+      --primary-dark: #0a2a3f;
+      --primary-light: #1a5480;
+      --accent: #D6A233;
+      --accent-light: #f0c56a;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --rose: #B5432E;
+      --green: #3F6B4F;
+      --violet: #8B5CF6;
+    }
+    #app {
+      --app-bg: #f3f6fa;
+      --surface: #ffffff;
+      --surface-alt: #eef4fa;
+      --surface-soft: #f8fafc;
+      --input-bg: #f8fafc;
+      --text: #16233a;
+      --text-2: #37475c;
+      --text-3: #64748b;
+      --text-4: #94a3b8;
+      --border: #eef2f6;
+      --border-2: #e5eaf1;
+      --shadow-sm: 0 2px 10px rgba(15,45,74,0.06);
+      --shadow-md: 0 10px 28px rgba(15,45,74,0.10);
+      --shadow-lg: 0 24px 60px rgba(15,45,74,0.16);
+      --r-xl: 28px; --r-lg: 22px; --r-md: 18px; --r-sm: 14px; --r-pill: 999px;
+    }
+    #app.dark {
+      --app-bg: #0b1420;
+      --surface: #17233a;
+      --surface-alt: #1f2d45;
+      --surface-soft: #1b2740;
+      --input-bg: #1b2740;
+      --text: #e7edf5;
+      --text-2: #c3ccdb;
+      --text-3: #93a0b8;
+      --text-4: #6b7890;
+      --border: #263553;
+      --border-2: #2a3a5a;
+      --shadow-sm: 0 2px 10px rgba(0,0,0,0.25);
+      --shadow-md: 0 10px 28px rgba(0,0,0,0.35);
+      --shadow-lg: 0 24px 60px rgba(0,0,0,0.5);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: radial-gradient(circle at 30% 0%, #eaf1f8, #cfdbe8 65%);
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh; margin: 0; padding: 12px;
+    }
+    ::selection { background: var(--accent); color: #1a1512; }
+
+    /* ============ DEVICE FRAME ============ */
+    #app {
+      max-width: 412px; width: 100%; height: 844px;
+      background: var(--app-bg);
+      border-radius: 44px; overflow: hidden;
+      display: flex; flex-direction: column; position: relative;
+      box-shadow: 0 40px 80px -24px rgba(10,20,35,0.55), 0 0 0 8px #17130f, 0 0 0 9.5px #362a1d;
+      transition: background .35s ease;
+    }
+    #app::before {
+      content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 148px; height: 26px; background: #100d0a;
+      border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; z-index: 60;
+    }
+    .screen {
+      display: none; flex-direction: column; flex: 1; overflow-y: auto;
+      padding: 0 16px 8px 16px; scroll-behavior: smooth; scrollbar-width: none;
+      color: var(--text);
+    }
+    .screen::-webkit-scrollbar { display: none; }
+    .screen.active { display: flex; animation: fadein .3s ease both; }
+
+    /* ============ SKELETON LOADING ============ */
+    .skeleton {
+      background: linear-gradient(90deg, var(--border) 25%, var(--surface-alt) 50%, var(--border) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: var(--r-sm);
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton-card { height: 80px; margin-bottom: 10px; }
+    .skeleton-text { height: 12px; width: 70%; margin-bottom: 6px; }
+    .skeleton-text.short { width: 40%; }
+    .skeleton-avatar { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ============ NAV BAR ============ */
+    .nav-bar {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 6px 14px 6px;
+      display: flex; justify-content: space-around; align-items: center;
+      flex-shrink: 0; z-index: 40;
+      box-shadow: 0 -6px 20px rgba(15,45,74,0.05);
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center;
+      font-size: 9.5px; color: var(--text-4); transition: .25s cubic-bezier(.2,.8,.3,1);
+      cursor: pointer; padding: 6px 12px; border-radius: var(--r-pill);
+      background: transparent; border: none; gap: 3px;
+      font-family: 'Inter', sans-serif; font-weight: 500; position: relative;
+    }
+    .nav-item i { font-size: 17px; transition: .25s; }
+    .nav-item.active { color: var(--primary); font-weight: 700; background: var(--surface-alt); transform: translateY(-2px); }
+    .nav-item.active i { color: var(--primary); }
+    .nav-item.active::after {
+      content: ''; position: absolute; top: 3px; left: 50%; transform: translateX(-50%);
+      width: 4px; height: 4px; border-radius: 99px; background: var(--accent);
+    }
+    .nav-item .badge {
+      position: absolute; top: -3px; right: -4px; background: var(--danger); color: #fff;
+      font-size: 8px; border-radius: 99px; padding: 1px 5px; min-width: 16px;
+      text-align: center; line-height: 14px; box-shadow: 0 0 0 2px var(--surface);
+    }
+
+    /* ============ SHARED SURFACES ============ */
+    .cat-card, .business-card, .product-card, .promo-card, .muro-card, .driver-card,
+    .stat-card, .dir-card, .register-card, .muro-input-area, .quick-btn, .bus-card,
+    .banner-promo, .emergency-list {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      box-shadow: var(--shadow-sm); transition: .2s ease;
+    }
+
+    .cat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin: 10px 0; }
+    .cat-card { border-radius: var(--r-lg); padding: 14px 4px; text-align: center; cursor: pointer; }
+    .cat-card:active { transform: scale(.94); background: var(--surface-alt); }
+    .cat-card i { font-size: 21px; display: block; margin-bottom: 5px; }
+    .cat-card span { font-size: 9.5px; font-weight: 600; color: var(--text); line-height: 1.2; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-light), var(--primary));
+      color: #fff; border: none; padding: 12px 22px; border-radius: var(--r-pill);
+      font-weight: 600; transition: .2s; display: inline-flex; align-items: center;
+      gap: 8px; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 12.5px;
+      box-shadow: 0 8px 18px -6px rgba(15,59,94,.55);
+    }
+    .btn-primary:active { transform: scale(.95); opacity: .9; box-shadow: 0 4px 10px -4px rgba(15,59,94,.5); }
+    .btn-primary-danger { background: linear-gradient(135deg, #ef4444, var(--danger)); box-shadow: 0 8px 18px -6px rgba(220,38,38,.5); }
+    .btn-outline {
+      background: transparent; border: 1.5px solid var(--border-2); color: var(--text);
+      border-radius: var(--r-pill); padding: 8px 16px; font-weight: 600;
+      transition: .2s; font-family: 'Inter', sans-serif; font-size: 12px;
+    }
+    .btn-outline:active { background: var(--surface-alt); }
+
+    .chip {
+      background: var(--surface-alt); color: var(--text-2); padding: 6px 14px;
+      border-radius: var(--r-pill); font-size: 11px; font-weight: 600; cursor: pointer;
+      transition: all .2s; font-family: 'Inter', sans-serif; border: none;
+    }
+    .chip-active { background: var(--primary); color: #fff; box-shadow: 0 4px 10px -3px rgba(15,59,94,.5); }
+
+    .business-card, .product-card {
+      border-radius: var(--r-lg); padding: 14px 16px; margin-bottom: 12px; cursor: pointer;
+    }
+    .business-card:active, .product-card:active { transform: scale(.98); background: var(--surface-soft); }
+    .badge-price {
+      background: linear-gradient(135deg, var(--primary-light), var(--primary));
+      color: #fff; border-radius: var(--r-pill); padding: 3px 14px; font-weight: 700; font-size: 13px;
+    }
+
+    .tab-toggle { display: flex; background: var(--surface-alt); border-radius: var(--r-pill); padding: 4px; }
+    .tab-toggle button {
+      flex: 1; border: none; padding: 10px 0; border-radius: var(--r-pill); font-weight: 600;
+      background: transparent; color: var(--text-2); transition: .2s; font-size: 12px;
+      cursor: pointer; font-family: 'Inter', sans-serif;
+    }
+    .tab-toggle button.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
+
+    .banner-slide {
+      background: linear-gradient(135deg, #1a5480 0%, #0f3b5e 55%, #0a2a3f 100%);
+      border-radius: var(--r-xl); padding: 22px 20px; color: #fff; margin-bottom: 14px;
+      position: relative; overflow: hidden; box-shadow: var(--shadow-md);
+    }
+    .banner-slide::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at 85% -10%, rgba(214,162,51,.35), transparent 55%);
+      pointer-events: none;
+    }
+
+    .quick-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin: 10px 0; }
+    .quick-btn {
+      border-radius: var(--r-md); padding: 13px 4px; text-align: center; font-size: 10.5px;
+      font-weight: 700; color: var(--primary); transition: .2s; cursor: pointer;
+      font-family: 'Inter', sans-serif;
+    }
+    #app.dark .quick-btn { color: #8fc2ea; }
+    .quick-btn:active { transform: scale(.93); background: var(--surface-alt); }
+    .quick-btn i { font-size: 19px; display: block; margin-bottom: 5px; color: var(--accent); }
+
+    .map-sim {
+      background: linear-gradient(135deg, var(--surface-alt), var(--surface));
+      border: 1px dashed var(--border-2);
+      border-radius: var(--r-lg); height: 110px; display: flex; align-items: center;
+      justify-content: center; color: var(--primary); font-weight: 700; margin: 10px 0;
+      font-size: 13px; transition: .2s; cursor: pointer; gap: 8px;
+    }
+    #app.dark .map-sim { color: #8fc2ea; }
+    .map-sim:active { transform: scale(.97); }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin: 10px 0; }
+    .stat-card { border-radius: var(--r-md); padding: 12px 4px; text-align: center; }
+    .stat-card .num { font-weight: 800; font-size: 16px; color: var(--primary); }
+    #app.dark .stat-card .num { color: #8fc2ea; }
+    .stat-card .label { font-size: 9px; color: var(--text-3); font-weight: 500; margin-top: 1px; }
+
+    .toast {
+      position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%);
+      padding: 12px 28px; border-radius: var(--r-pill); font-size: 13px;
+      box-shadow: 0 10px 34px rgba(0,0,0,0.3); z-index: 999; opacity: 0;
+      transition: .3s cubic-bezier(.2,.9,.3,1); pointer-events: none;
+      font-family: 'Inter', sans-serif; font-weight: 600;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+    .toast-success { background: linear-gradient(135deg, #22c55e, var(--success)); color: #fff; }
+    .toast-error { background: linear-gradient(135deg, #ef4444, var(--danger)); color: #fff; }
+    .toast-info { background: linear-gradient(135deg, #334155, #1e293b); color: #fff; }
+
+    .modal-overlay { position: absolute; inset: 0; background: rgba(8,14,24,0.55); backdrop-filter: blur(6px); z-index: 50; display: none; }
+    .modal-overlay.active { display: block; }
+    .modal-sheet {
+      position: absolute; bottom: 0; left: 0; right: 0; background: var(--app-bg);
+      border-radius: 30px 30px 0 0; max-height: 85%;
+      transform: translateY(100%); transition: transform .35s cubic-bezier(.2,.9,.25,1);
+      z-index: 51; overflow-y: auto; padding-bottom: 24px; box-shadow: 0 -20px 50px rgba(0,0,0,.25);
+      color: var(--text);
+    }
+    .modal-overlay.active .modal-sheet { transform: translateY(0); }
+    .modal-sheet .w-12 { background: var(--border-2) !important; }
+
+    .promo-card { min-width: 190px; border-radius: var(--r-md); padding: 14px; flex-shrink: 0; }
+    .muro-card { border-radius: var(--r-md); padding: 14px 16px; display: flex; align-items: center; gap: 14px; margin-bottom: 10px; cursor: pointer; }
+    .muro-card:active { transform: scale(.98); }
+    .driver-card { border-radius: var(--r-md); padding: 14px 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px; }
+    .driver-card:active { transform: scale(.98); background: var(--surface-soft); }
+
+    .fade-in { animation: fadein .28s ease both; }
+    @keyframes fadein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .register-card { border-radius: var(--r-lg); padding: 20px; margin-bottom: 16px; cursor: pointer; box-shadow: var(--shadow-sm); }
+    .register-card:active { transform: scale(.98); background: var(--surface-soft); }
+
+    .dir-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .dir-card { border-radius: var(--r-md); overflow: hidden; cursor: pointer; }
+    .dir-card:active { transform: scale(.97); }
+    .dir-card img { width: 100%; height: 100px; object-fit: cover; display: block; }
+    .dir-card .dir-info { padding: 10px 12px 12px; }
+    .dir-card .dir-info h4 { font-weight: 700; font-size: 13px; margin: 0 0 2px; color: var(--text); }
+    .dir-card .dir-info p { font-size: 10.5px; color: var(--text-3); margin: 0 0 4px; line-height: 1.3; }
+    .dir-card .dir-info .dir-rating { font-size: 10px; color: #eab308; font-weight: 700; }
+    .dir-card .dir-info .dir-tag {
+      display: inline-block; background: var(--surface-alt); font-size: 8.5px; padding: 2px 10px;
+      border-radius: var(--r-pill); font-weight: 600; color: var(--primary); margin-top: 4px;
+    }
+    #app.dark .dir-card .dir-info .dir-tag { color: #8fc2ea; }
+
+    .footer-credit { text-align: center; font-size: 9px; color: var(--text-4); padding: 16px 0 8px; border-top: 1px solid var(--border); margin-top: 8px; }
+
+    .emergency-list { border-radius: var(--r-md); padding: 16px; margin-top: 10px; }
+    .emergency-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .emergency-item:last-child { border-bottom: none; }
+    .emergency-item .label { font-weight: 600; font-size: 13px; color: var(--text); }
+    .emergency-item .number { font-weight: 700; font-size: 14px; color: var(--primary); cursor: pointer; }
+    #app.dark .emergency-item .number { color: #8fc2ea; }
+
+    .muro-input-area { border-radius: var(--r-md); padding: 14px; margin-bottom: 12px; }
+    .muro-input-area textarea {
+      width: 100%; padding: 12px; border-radius: var(--r-sm); border: 1px solid var(--border-2);
+      font-size: 13px; resize: none; background: var(--input-bg); color: var(--text);
+    }
+    .muro-input-area textarea:focus {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,59,94,.12);
+    }
+    .muro-input-area select { padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--border-2); font-size: 12px; background: var(--input-bg); color: var(--text); }
+
+    .profile-avatar { width: 80px; height: 80px; border-radius: 99px; object-fit: cover; border: 3px solid var(--primary); box-shadow: var(--shadow-md); }
+    .comment-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .comment-item:last-child { border-bottom: none; }
+    .comment-item .user { font-weight: 700; font-size: 12px; color: var(--text); }
+    .comment-item .text { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+    .comment-item .time { font-size: 9px; color: var(--text-4); }
+
+    .like-btn { background: none; border: none; cursor: pointer; font-size: 13px; color: var(--text-4); transition: .2s; display: flex; align-items: center; gap: 4px; }
+    .like-btn.liked { color: var(--danger); }
+    .like-btn:active { transform: scale(.9); }
+
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-4); }
+    .empty-state i { font-size: 40px; margin-bottom: 12px; opacity: .5; }
+    .empty-state p { font-size: 13px; }
+
+    .notification-item { padding: 12px 0; border-bottom: 1px solid var(--border); display: flex; gap: 12px; align-items: center; }
+    .notification-item .icon {
+      width: 36px; height: 36px; border-radius: 99px; background: var(--surface-alt);
+      display: flex; align-items: center; justify-content: center; color: var(--primary); flex-shrink: 0;
+    }
+    #app.dark .notification-item .icon { color: #8fc2ea; }
+    .notification-item .content { flex: 1; }
+    .notification-item .content .text { font-size: 12px; color: var(--text); }
+    .notification-item .content .time { font-size: 9px; color: var(--text-4); }
+    .notification-item.unread { background: var(--surface-soft); border-radius: 12px; padding: 12px; }
+
+    .bus-card { border-radius: var(--r-md); padding: 14px 16px; margin-bottom: 12px; }
+    .bus-card:active { transform: scale(.98); }
+    .bus-card .route { font-weight: 800; font-size: 15px; color: var(--primary); }
+    #app.dark .bus-card .route { color: #8fc2ea; }
+    .bus-card .schedule { font-size: 12px; color: var(--text-2); }
+    .bus-card .time-badge { background: var(--primary); color: #fff; border-radius: var(--r-pill); padding: 2px 12px; font-size: 11px; font-weight: 700; }
+
+    .banner-promo { border-radius: var(--r-md); overflow: hidden; cursor: pointer; }
+    .banner-promo:active { transform: scale(.98); }
+    .banner-promo img { width: 100%; height: 80px; object-fit: cover; }
+    .banner-promo .info { padding: 10px 14px; }
+    .banner-promo .info h4 { font-weight: 700; font-size: 13px; color: var(--text); }
+    .banner-promo .info p { font-size: 10px; color: var(--text-3); }
+
+    input, textarea, select {
+      background: var(--input-bg); color: var(--text); border-color: var(--border-2);
+    }
+    input::placeholder, textarea::placeholder { color: var(--text-4); }
+    input:focus, textarea:focus, select:focus {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,59,94,.12);
+    }
+    .input-error { border-color: var(--danger) !important; box-shadow: 0 0 0 3px rgba(220,38,38,.15) !important; }
+
+    /* ============ DARK-MODE COVERAGE ============ */
+    #app.dark { background: var(--app-bg); color: var(--text); }
+    #app.dark .bg-white { background: var(--surface) !important; }
+    #app.dark .bg-\[\#f8fafc\] { background: var(--input-bg) !important; }
+    #app.dark .bg-\[\#eef5fa\] { background: var(--surface-alt) !important; }
+    #app.dark .bg-\[\#f1f6fa\] { background: var(--surface-alt) !important; }
+    #app.dark .border-eef2f6,
+    #app.dark .border-slate-200 { border-color: var(--border) !important; }
+    #app.dark .text-slate-400,
+    #app.dark .text-slate-500,
+    #app.dark .text-slate-600,
+    #app.dark .text-stone-400,
+    #app.dark .text-stone-500,
+    #app.dark .text-stone-600 { color: var(--text-3) !important; }
+    #app.dark .text-slate-700,
+    #app.dark .text-slate-800 { color: var(--text) !important; }
+    #app.dark .sticky.bg-\[\#f8fafc\] { background: var(--app-bg) !important; backdrop-filter: blur(8px); }
+
+    .screen > .sticky.bg-\[\#f8fafc\] {
+      background: color-mix(in srgb, var(--app-bg) 92%, transparent) !important;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Validation error states */
+    .field-error { font-size: 10px; color: var(--danger); margin-top: 2px; display: none; }
+    .field-error.visible { display: block; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="toast" class="toast toast-info" role="status" aria-live="polite"></div>
+
+  <!-- HOME -->
+  <div id="screen-home" class="screen active">
+    <div class="flex justify-between items-center pt-3 pb-1 text-sm">
+      <span class="font-semibold text-slate-700"><i class="fa-solid fa-location-dot text-[#0f3b5e]"></i> Sipacapa Centro</span>
+      <span class="text-slate-500 text-xs"><i class="fa-regular fa-sun"></i> 22°C</span>
+      <span class="text-slate-500 text-xs"><i class="fa-regular fa-clock"></i> <span id="liveClock">2:30 PM</span></span>
+      <button onclick="toggleDark()" aria-label="Cambiar tema claro/oscuro" class="text-slate-500"><i class="fa-regular fa-moon"></i></button>
+    </div>
+    <div class="banner-slide relative overflow-hidden" id="banner">
+      <div class="flex transition-transform duration-300" id="bannerTrack" style="transform: translateX(0%);">
+        <div class="min-w-full px-2"><p class="font-bold text-[16px] font-['Playfair_Display']">Se necesita jornalero</p><p class="text-xs opacity-80">Urgente · Sipacapa Centro</p></div>
+        <div class="min-w-full px-2"><p class="font-bold text-[16px] font-['Playfair_Display']">Feria Agrícola este fin de semana</p><p class="text-xs opacity-80">Parque Central</p></div>
+        <div class="min-w-full px-2"><p class="font-bold text-[16px] font-['Playfair_Display']">Comedor Doña Herlinda 2x1 pepián</p><p class="text-xs opacity-80">Hoy y mañana</p></div>
+        <div class="min-w-full px-2"><p class="font-bold text-[16px] font-['Playfair_Display']">Cemento en oferta Q53</p><p class="text-xs opacity-80">Ferretería B</p></div>
+        <div class="min-w-full px-2"><p class="font-bold text-[16px] font-['Playfair_Display']">Se busca albañil urgente</p><p class="text-xs opacity-80">Bolsa de empleo</p></div>
+      </div>
+      <div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-white/40" data-index="0"></span>
+        <span class="w-2 h-2 rounded-full bg-white/40" data-index="1"></span>
+        <span class="w-2 h-2 rounded-full bg-white/40" data-index="2"></span>
+        <span class="w-2 h-2 rounded-full bg-white/40" data-index="3"></span>
+        <span class="w-2 h-2 rounded-full bg-white/40" data-index="4"></span>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><span class="num" id="statUsers">0</span><div class="label">Usuarios</div></div>
+      <div class="stat-card"><span class="num" id="statComercios">0</span><div class="label">Comercios</div></div>
+      <div class="stat-card"><span class="num" id="statOfertas">0</span><div class="label">Ofertas</div></div>
+      <div class="stat-card"><span class="num" id="statEmpleos">0</span><div class="label">Empleos</div></div>
+    </div>
+    <div class="quick-grid">
+      <button class="quick-btn" onclick="navigateTo('buses')"><i class="fa-solid fa-bus"></i> Buses</button>
+      <button class="quick-btn" onclick="navigateTo('transport')"><i class="fa-solid fa-motorcycle"></i> MotoTaxi</button>
+      <button class="quick-btn" onclick="navigateTo('errands')"><i class="fa-solid fa-box"></i> Mandado</button>
+      <button class="quick-btn" onclick="navigateTo('food')"><i class="fa-solid fa-utensils"></i> Comida</button>
+      <button class="quick-btn" onclick="navigateTo('marketplace')"><i class="fa-solid fa-cart-shopping"></i> Productos</button>
+      <button class="quick-btn" onclick="navigateTo('jobs')"><i class="fa-solid fa-briefcase"></i> Empleo</button>
+      <button class="quick-btn" onclick="openEmergency()"><i class="fa-solid fa-ambulance"></i> Emergencias</button>
+      <button class="quick-btn" onclick="navigateTo('community')"><i class="fa-regular fa-calendar"></i> Eventos</button>
+    </div>
+    <div class="flex items-center justify-between mb-1 mt-2">
+      <h2 class="font-bold text-[17px] text-[#0f3b5e] font-['Playfair_Display']">Categorías</h2>
+      <span class="text-[11px] text-stone-500">8 disponibles</span>
+    </div>
+    <div class="cat-grid" id="categoryGrid"></div>
+    <div class="flex items-center justify-between mb-2 mt-2">
+      <h2 class="font-bold text-[17px] text-[#0f3b5e] font-['Playfair_Display']">Promociones activas</h2>
+    </div>
+    <div class="flex gap-3 overflow-x-auto pb-2 scroll-area" id="promoRow"></div>
+    
+    <div class="mb-3 mt-2">
+      <h3 class="font-bold text-[14px] text-[#0f3b5e] mb-2 font-['Playfair_Display']"><i class="fa-solid fa-bullhorn mr-1 text-[#D6A233]"></i> Promociones de negocios</h3>
+      <div class="flex gap-3 overflow-x-auto pb-2" id="bannerPromos"></div>
+    </div>
+    
+    <div class="flex items-center justify-between mb-2 mt-2">
+      <h2 class="font-bold text-[17px] text-[#0f3b5e] font-['Playfair_Display']">Muro comunitario</h2>
+      <button onclick="navigateTo('community')" class="text-[11px] text-[#0f3b5e] font-medium">Ver más</button>
+    </div>
+    <div id="muroList"></div>
+    <div class="flex justify-between items-center mt-2 mb-2">
+      <span class="font-bold text-[17px] text-[#0f3b5e] font-['Playfair_Display']"><i class="fa-solid fa-store mr-2 text-[#D6A233]"></i> Ofertas destacadas</span>
+    </div>
+    <div class="grid grid-cols-2 gap-2" id="marketplaceFeed"></div>
+    <div class="h-2"></div>
+  </div>
+
+  <!-- BUSES -->
+  <div id="screen-buses" class="screen">
+    <div class="flex items-center gap-2 py-3 sticky top-0 bg-[#f8fafc] z-10">
+      <button onclick="navigateTo('home')" aria-label="Volver al inicio" class="text-slate-500 text-lg w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+      <span class="font-bold text-[#0f3b5e] text-[17px] font-['Playfair_Display']">Buses</span>
+    </div>
+    <p class="text-[11px] text-stone-500 mb-2">Horarios de salida y llegada desde Sipacapa</p>
+    <div id="busesList" class="pb-4"></div>
+  </div>
+
+  <!-- DIRECTORY -->
+  <div id="screen-directory" class="screen">
+    <div class="flex items-center gap-2 py-3 sticky top-0 bg-[#f8fafc] z-10">
+      <button onclick="navigateTo('home')" aria-label="Volver al inicio" class="text-slate-500 text-lg w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+      <div><span class="font-bold text-[#0f3b5e] text-[17px] block leading-tight font-['Playfair_Display']" id="dirTitle">Directorio</span><span class="text-[11px] text-stone-500"><span id="dirCount">0</span> resultados</span></div>
+    </div>
+    <div class="map-sim h-24" onclick="openMapModal()"><i class="fa-solid fa-location-dot text-[#D6A233]"></i> Mapa interactivo</div>
+    <div class="flex gap-1.5 overflow-x-auto pb-2 mb-2" id="dirChips"></div>
+    <div id="directoryContainer" class="pb-4"></div>
+  </div>
+
+  <!-- MARKETPLACE -->
+  <div id="screen-marketplace" class="screen">
+    <div class="flex items-center gap-2 py-3 sticky top-0 bg-[#f8fafc] z-10">
+      <button onclick="navigateTo('home')" aria-label="Volver al inicio" class="text-slate-500 text-lg w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+      <span class="font-bold text-[#0f3b5e] text-[17px] font-['Playfair_Display']">Marketplace</span>
+      <button onclick="openNewOfferModal()" class="ml-auto btn-primary text-[11px] py-1.5 px-3"><i class="fa-solid fa-plus"></i> Ofrecer</button>
+    </div>
+    <div class="bg-white rounded-2xl p-3 mb-3 border border-eef2f6 shadow-sm flex items-center gap-2">
+      <i class="fa-solid fa-search text-stone-400"></i>
+      <input id="marketSearch" type="text" placeholder="Buscar productos, precios..." maxlength="60" class="flex-1 border-0 outline-none text-[13px] bg-transparent" oninput="filterMarketSearch()">
+    </div>
+    <div class="bg-[#0f3b5e] text-white rounded-2xl p-4 mb-3 text-[12px] flex items-center gap-3">
+      <i class="fa-solid fa-lightbulb text-[#D6A233] text-lg"></i>
+      <span>Escribe "cemento" en el buscador y compara precios al instante.</span>
+    </div>
+    <div class="flex flex-wrap gap-1 pb-2 mb-2" id="marketChips">
+      <span class="chip cursor-pointer chip-active" onclick="filterMarket('all',this)">Todos</span>
+      <span class="chip cursor-pointer" onclick="filterMarket('materiales',this)">Materiales</span>
+      <span class="chip cursor-pointer" onclick="filterMarket('herramientas',this)">Herramientas</span>
+      <span class="chip cursor-pointer" onclick="filterMarket('agro',this)">Agro</span>
+      <span class="chip cursor-pointer" onclick="filterMarket('alimentos',this)">Alimentos</span>
+      <span class="chip cursor-pointer" onclick="filterMarket('ofertas',this)">Ofertas</span>
+      <span class="chip cursor-pointer" onclick="filterMarket('liquidacion',this)">Liquidación</span>
+      <span class="chip cursor-pointer" onclick="filterMarket('proximo',this)">Próximo a vencer</span>
+      <span class="chip cursor-pointer" onclick="filterMarket('ofrezco',this)" style="background:#D6A233;color:#fff;">Ofrezco</span>
+    </div>
+    <div class="grid grid-cols-2 gap-2" id="marketplaceFull"></div>
+  </div>
+
+  <!-- FOOD -->
+  <div id="screen-food" class="screen">
+    <div class="flex items-center gap-2 py-3 sticky top-0 bg-[#f8fafc] z-10">
+      <button onclick="navigateTo('home')" aria-label="Volver al inicio" class="text-slate-500 text-lg w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+      <span class="font-bold text-[#0f3b5e] text-[17px] font-['Playfair_Display']">Comedores</span>
+    </div>
+    <div id="foodContainer" class="pb-4"></div>
+  </div>
+
+  <!-- JOBS -->
+  <div id="screen-jobs" class="screen">
+    <div class="flex items-center gap-2 py-3 sticky top-0 bg-[#f8fafc] z-10">
+      <button onclick="navigateTo('home')" aria-label="Volver al inicio" class="text-slate-500 text-lg w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+      <span class="font-bold text-[#0f3b5e] text-[17px] font-['Playfair_Display']">Bolsa de Empleo</span>
+    </div>
+    <div class="tab-toggle my-2">
+      <button class="active" data-tab="employers" onclick="switchJobTab('employers')">Busco Personal</button>
+      <button data-tab="workers" onclick="switchJobTab('workers')">Busco Empleo</button>
+      <button data-tab="cv" onclick="switchJobTab('cv')">Subir CV</button>
+    </div>
+    <div id="jobContent" class="flex-1 pb-4"></div>
+  </div>
+
+  <!-- TRANSPORT -->
+  <div id="screen-transport" class="screen">
+    <div class="flex items-center gap-2 py-3 sticky top-0 bg-[#f8fafc] z-10">
+      <button onclick="navigateTo('home')" aria-label="Volver al inicio" class="text-slate-500 text-lg w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+      <div><span class="font-bold text-[#0f3b5e] text-[17px] block leading-tight font-['Playfair_Display']">Transporte</span><span class="text-[11px] text-stone-500">Selecciona un servicio</span></div>
+    </div>
+    <div class="grid grid-cols-3 gap-2 my-2">
+      <button class="quick-btn" onclick="filterTransport('MotoTaxi')"><i class="fa-solid fa-motorcycle"></i> MotoTaxi</button>
+      <button class="quick-btn" onclick="filterTransport('TukTuk')"><i class="fa-solid fa-car-side"></i> TukTuk</button>
+      <button class="quick-btn" onclick="filterTransport('Taxi')"><i class="fa-solid fa-taxi"></i> Taxi</button>
+      <button class="quick-btn" onclick="filterTransport('Pickup')"><i class="fa-solid fa-truck"></i> Pickup</button>
+      <button class="quick-btn" onclick="filterTransport('Microbus')"><i class="fa-solid fa-bus"></i> Microbus</button>
+      <button class="quick-btn" onclick="filterTransport('Bus Express')"><i class="fa-solid fa-bus-simple"></i> Bus Express</button>
+    </div>
+    <div id="transportList" class="pb-4"></div>
+  </div>
+
+  <!-- ERRANDS -->
+  <div id="screen-errands" class="screen">
+    <div class="flex items-center gap-2 py-3 sticky top-0 bg-[#f8fafc] z-10">
+      <button onclick="navigateTo('home')" aria-label="Volver al inicio" class="text-slate-500 text-lg w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+      <div><span class="font-bold text-[#0f3b5e] text-[17px] block leading-tight font-['Playfair_Display']">Mandados Express</span><span class="text-[11px] text-stone-500">Envía un encargo ahora</span></div>
+    </div>
+    <div class="bg-white rounded-2xl p-4 my-2 border border-eef2f6 shadow-sm">
+      <p class="text-sm text-slate-600">Describe tu encargo y lo despachamos con la unidad más cercana.</p>
+      <textarea id="errandDesc" rows="4" class="w-full mt-2 p-3 rounded-xl border border-slate-200 bg-[#f8fafc] text-[13px] resize-none" placeholder="Ej: Recoger medicamento en Farmacia San Rafael..."></textarea>
+      <button onclick="sendErrand()" class="btn-primary w-full justify-center mt-2"><i class="fa-regular fa-paper-plane"></i> Enviar solicitud</button>
+    </div>
+    <div class="text-[10px] text-slate-400 p-2">* Seguimiento: Recibido → Recolectando → En camino → Entregado</div>
+    <div class="map-sim h-20" onclick="openMapModal()"><i class="fa-solid fa-location-dot text-red-500"></i> Ver ubicación en mapa</div>
+  </div>
+
+  <!-- COMMUNITY -->
+  <div id="screen-community" class="screen">
+    <div class="flex items-center gap-2 py-3 sticky top-0 bg-[#f8fafc] z-10">
+      <button onclick="navigateTo('home')" aria-label="Volver al inicio" class="text-slate-500 text-lg w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+      <span class="font-bold text-[#0f3b5e] text-[17px] font-['Playfair_Display']">Comunidad</span>
+    </div>
+    <div class="muro-input-area">
+      <textarea id="muroInput" rows="2" placeholder="Comparte algo con la comunidad..."></textarea>
+      <div id="muroInputError" class="field-error">Por favor escribe algo para publicar</div>
+      <div class="flex items-center gap-2 mt-2">
+        <select id="muroType" class="flex-1 p-2 rounded-xl border border-slate-200 bg-[#f8fafc] text-[12px]">
+          <option value="Aviso">📢 Aviso</option>
+          <option value="Evento">🎉 Evento</option>
+          <option value="Pregunta">❓ Pregunta</option>
+          <option value="Ofrezco">🛒 Ofrezco</option>
+        </select>
+        <button onclick="publicarMuro()" class="btn-primary text-[11px] py-2 px-4"><i class="fa-regular fa-pen-to-square"></i> Publicar</button>
+      </div>
+    </div>
+    <div id="communityList" class="pb-4"></div>
+  </div>
+
+  <!-- PROFILE -->
+  <div id="screen-profile" class="screen">
+    <div class="flex items-center gap-2 py-3 sticky top-0 bg-[#f8fafc] z-10">
+      <button onclick="navigateTo('home')" aria-label="Volver al inicio" class="text-slate-500 text-lg w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+      <span class="font-bold text-[#0f3b5e] text-[17px] font-['Playfair_Display']">Mi Perfil</span>
+    </div>
+    <div id="profileContent" class="pb-4"></div>
+  </div>
+
+  <!-- REGISTER -->
+  <div id="screen-register" class="screen">
+    <div class="flex items-center gap-2 py-3 sticky top-0 bg-[#f8fafc] z-10">
+      <button onclick="navigateTo('home')" aria-label="Volver al inicio" class="text-slate-500 text-lg w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+      <span class="font-bold text-[#0f3b5e] text-[17px] font-['Playfair_Display']">Registro</span>
+    </div>
+    <div id="registerContainer" class="pb-4"></div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav-bar">
+    <button class="nav-item active" data-nav="home" onclick="navigateTo('home')"><i class="fa-solid fa-house"></i><span>Inicio</span></button>
+    <button class="nav-item" data-nav="directory" onclick="navigateTo('directory')"><i class="fa-solid fa-store"></i><span>Directorio</span></button>
+    <button class="nav-item" data-nav="marketplace" onclick="navigateTo('marketplace')"><i class="fa-solid fa-cart-shopping"></i><span>Market</span></button>
+    <button class="nav-item" data-nav="profile" onclick="navigateTo('profile')"><i class="fa-solid fa-user"></i><span>Perfil</span></button>
+    <button class="nav-item" data-nav="register" onclick="navigateTo('register')"><i class="fa-solid fa-user-plus"></i><span>Registro</span></button>
+  </div>
+
+  <!-- MODALS -->
+  <div id="modal-comercio" class="modal-overlay" onclick="closeModal('modal-comercio')">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="w-12 h-1 bg-stone-300 rounded-full mx-auto mt-3 mb-2"></div>
+      <div id="comercioContent" class="px-5 pt-2 pb-6"></div>
+    </div>
+  </div>
+
+  <div id="modal-oferta" class="modal-overlay" onclick="closeModal('modal-oferta')">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="w-12 h-1 bg-stone-300 rounded-full mx-auto mt-3 mb-2"></div>
+      <div id="ofertaContent" class="px-5 pt-2 pb-6"></div>
+    </div>
+  </div>
+
+  <div id="modal-publicacion" class="modal-overlay" onclick="closeModal('modal-publicacion')">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="w-12 h-1 bg-stone-300 rounded-full mx-auto mt-3 mb-2"></div>
+      <div id="publicacionContent" class="px-5 pt-2 pb-6"></div>
+    </div>
+  </div>
+
+  <div id="modal-mapa" class="modal-overlay" onclick="closeModal('modal-mapa')">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="w-12 h-1 bg-stone-300 rounded-full mx-auto mt-3 mb-2"></div>
+      <div class="px-5 pt-2 pb-6">
+        <h3 class="font-bold text-[18px] text-[#0f3b5e] font-['Playfair_Display'] mb-3"><i class="fa-solid fa-map text-[#D6A233] mr-2"></i>Comercios cercanos</h3>
+        <div id="mapComercios" class="space-y-2"></div>
+        <button onclick="closeModal('modal-mapa')" class="btn-primary w-full justify-center mt-4"><i class="fa-solid fa-xmark"></i> Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-new-offer" class="modal-overlay" onclick="closeModal('modal-new-offer')">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="w-12 h-1 bg-stone-300 rounded-full mx-auto mt-3 mb-2"></div>
+      <div class="px-5 pt-2 pb-6">
+        <h3 class="font-bold text-[18px] text-[#0f3b5e] font-['Playfair_Display'] mb-3"><i class="fa-solid fa-plus-circle mr-2"></i>Publicar oferta</h3>
+        <div class="space-y-3">
+          <input id="offerTitle" type="text" placeholder="Título del producto" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+          <div id="offerTitleError" class="field-error">El título es obligatorio</div>
+          <textarea id="offerDesc" rows="2" placeholder="Descripción" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] resize-none bg-[#f8fafc]"></textarea>
+          <input id="offerPrice" type="number" placeholder="Precio (Q)" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+          <div id="offerPriceError" class="field-error">El precio es obligatorio</div>
+          <input id="offerImg" type="text" placeholder="URL de la imagen" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+          <select id="offerCategory" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+            <option value="materiales">Materiales</option>
+            <option value="herramientas">Herramientas</option>
+            <option value="agro">Agro</option>
+            <option value="alimentos">Alimentos</option>
+            <option value="ofertas">Ofertas</option>
+            <option value="liquidacion">Liquidación</option>
+            <option value="proximo">Próximo a vencer</option>
+            <option value="otros">Otros</option>
+          </select>
+          <input id="offerContact" type="text" placeholder="Teléfono de contacto" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+          <button onclick="createOffer()" class="btn-primary w-full justify-center"><i class="fa-regular fa-paper-plane"></i> Publicar oferta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-registro" class="modal-overlay" onclick="closeModal('modal-registro')">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="w-12 h-1 bg-stone-300 rounded-full mx-auto mt-3 mb-2"></div>
+      <div id="registerContent" class="px-5 pt-2 pb-6"></div>
+    </div>
+  </div>
+
+  <div id="modal-emergencia" class="modal-overlay" onclick="closeModal('modal-emergencia')">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="w-12 h-1 bg-stone-300 rounded-full mx-auto mt-3 mb-2"></div>
+      <div class="px-5 pt-2 pb-6">
+        <h3 class="font-bold text-[18px] text-[#0f3b5e] font-['Playfair_Display'] mb-2"><i class="fa-solid fa-triangle-exclamation text-[#D6A233] mr-2"></i>Emergencias</h3>
+        <div class="emergency-list">
+          <div class="emergency-item"><span class="label"><i class="fa-solid fa-phone mr-2 text-[#0f3b5e]"></i>Policía Nacional</span><span class="number" onclick="callNumber('110')">110</span></div>
+          <div class="emergency-item"><span class="label"><i class="fa-solid fa-phone mr-2 text-[#0f3b5e]"></i>Bomberos Voluntarios</span><span class="number" onclick="callNumber('122')">122</span></div>
+          <div class="emergency-item"><span class="label"><i class="fa-solid fa-phone mr-2 text-[#0f3b5e]"></i>Hospital Nacional</span><span class="number" onclick="callNumber('125')">125</span></div>
+          <div class="emergency-item"><span class="label"><i class="fa-solid fa-phone mr-2 text-[#0f3b5e]"></i>Puesto de Salud Sipacapa</span><span class="number" onclick="callNumber('79442211')">7944-2211</span></div>
+          <div class="emergency-item"><span class="label"><i class="fa-solid fa-phone mr-2 text-[#0f3b5e]"></i>Centro de Salud</span><span class="number" onclick="callNumber('79443322')">7944-3322</span></div>
+          <div class="emergency-item"><span class="label"><i class="fa-solid fa-phone mr-2 text-[#0f3b5e]"></i>Protección Civil</span><span class="number" onclick="callNumber('1566')">1566</span></div>
+        </div>
+        <button onclick="closeModal('modal-emergencia')" class="btn-primary w-full justify-center mt-4"><i class="fa-solid fa-xmark"></i> Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  // ============================================================
+  // 0. ESTADO GLOBAL DE NAVEGACIÓN Y UTILIDADES DE SEGURIDAD
+  // ============================================================
+  // Estado de navegación centralizado (se declara aquí, al inicio,
+  // para que quede claro que es una fuente única de verdad usada
+  // por toda la app: pantalla activa, filtros, tab de empleos, etc.)
+  let state = { currentScreen: 'home', dirCat: 'all', jobTab: 'employers', transportFilter: null, dark: false };
+
+  // Escapa HTML para prevenir XSS al insertar contenido generado por
+  // el usuario (publicaciones, comentarios, nombres, ofertas, etc.)
+  // dentro de innerHTML. Todo texto libre que provenga de un input
+  // del usuario debe pasar por esta función antes de renderizarse.
+  const escMap = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function esc(str) {
+    if (str === null || str === undefined) return '';
+    return String(str).replace(/[&<>"']/g, ch => escMap[ch]);
+  }
+
+  // Genera un enlace de WhatsApp con número y mensaje ya codificados,
+  // evitando repetir la misma lógica de encodeURIComponent en cada card.
+  function waLink(tel, text) {
+    return `https://wa.me/${tel}?text=${encodeURIComponent(text)}`;
+  }
+
+  // Debounce genérico para no re-renderizar en cada tecla presionada
+  // (usado en el buscador del marketplace).
+  function debounce(fn, wait = 250) {
+    let t;
+    return function (...args) {
+      clearTimeout(t);
+      t = setTimeout(() => fn.apply(this, args), wait);
+    };
+  }
+
+  // ============================================================
+  // 1. PERSISTENCIA CON LOCALSTORAGE
+  // ============================================================
+  const STORAGE_KEY = 'sipacapa_data_v3';
+
+  function loadData() {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        // Merge with defaults to handle missing keys
+        return deepMerge(getDefaultData(), parsed);
+      }
+    } catch (e) { console.warn('Error loading data:', e); }
+    return getDefaultData();
+  }
+
+  function saveData() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(AppData));
+    } catch (e) { console.warn('Error saving data:', e); }
+  }
+
+  function deepMerge(target, source) {
+    const result = { ...target };
+    for (const key in source) {
+      if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
+        result[key] = deepMerge(target[key] || {}, source[key]);
+      } else {
+        result[key] = source[key];
+      }
+    }
+    return result;
+  }
+
+  function getDefaultData() {
+    return {
+      usuarios: [],
+      currentUser: null,
+      comercios: [],
+      contactos: [],
+      promos: [],
+      muroPosts: [],
+      ofrezcoPosts: [],
+      drivers: [],
+      empleosPersonal: [],
+      empleosBusco: [],
+      marketplace: [],
+      notificaciones: [],
+      buses: [],
+      bannerPromos: [],
+      nextId: { usuario: 1, comercio: 40, muro: 100, oferta: 200, comentario: 300, notificacion: 1 }
+    };
+  }
+
+  // ============================================================
+  // 2. BASE DE DATOS CENTRALIZADA (AppData)
+  // ============================================================
+  const AppData = loadData();
+  let AppDataLoaded = false;
+
+  function initDefaultData() {
+    if (AppDataLoaded) return;
+    AppDataLoaded = true;
+
+    if (AppData.usuarios.length === 0) {
+      AppData.usuarios = [
+        { id: 1, nombre: 'Juan Pérez', email: 'juan@email.com', password: '123456', telefono: '50241110001', avatar: 'https://i.pravatar.cc/150?img=1', bio: 'Amante de Sipacapa' },
+        { id: 2, nombre: 'María López', email: 'maria@email.com', password: '123456', telefono: '50241110002', avatar: 'https://i.pravatar.cc/150?img=2', bio: 'Emprendedora local' },
+      ];
+      AppData.usuarios.push(
+        { id: 3, nombre:'Carlos Méndez', email:'carlos@email.com', password:'123456', telefono:'50241110003', avatar:'https://i.pravatar.cc/150?img=3', bio:'Técnico en electrónica' },
+        { id: 4, nombre:'Ana García', email:'ana@email.com', password:'123456', telefono:'50241110004', avatar:'https://i.pravatar.cc/150?img=4', bio:'Estudiante' },
+        { id: 5, nombre:'Luis Pérez', email:'luis@email.com', password:'123456', telefono:'50241110005', avatar:'https://i.pravatar.cc/150?img=5', bio:'Agricultor' },
+        { id: 6, nombre:'Marta López', email:'marta@email.com', password:'123456', telefono:'50241110006', avatar:'https://i.pravatar.cc/150?img=6', bio:'Comerciante' }
+      );
+      AppData.nextId.usuario = 7;
+    }
+
+    if (AppData.comercios.length === 0) {
+      AppData.comercios = [
+        {id:1, cat:'gastronomia', nombre:'Comedor Doña Herlinda', desc:'Comida típica sipacapense', tel:'50245551122', horario:'6:00 AM - 8:00 PM', direccion:'3a Av 4-15 Zona 1', icon:'fa-utensils', color:'#D6A233', rating:4.8, reviews:127, img:'https://images.unsplash.com/photo-1552566626-52f8b828add9?w=400&q=60', menu:[{item:'Caldo de res', precio:25},{item:'Pepián de pollo', precio:30},{item:'Chuchitos (3 und)', precio:15},{item:'Café de olla', precio:5}], lat:14.90, lng:-91.60},
+        {id:2, cat:'gastronomia', nombre:'Cafetería La Plazuela', desc:'Café y repostería artesanal', tel:'50245569933', horario:'7:00 AM - 7:00 PM', direccion:'4a Calle 2-15 Zona 1', icon:'fa-mug-saucer', color:'#D6A233', rating:4.6, reviews:63, img:'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400&q=60', menu:[{item:'Café americano', precio:8},{item:'Panqueque con miel', precio:18},{item:'Empanada de carne', precio:10}], lat:14.91, lng:-91.59},
+        {id:3, cat:'gastronomia', nombre:'Comedor La Familia', desc:'Comida casera', tel:'50245551123', horario:'7:00 AM - 7:00 PM', direccion:'5a Av 3-20 Zona 2', icon:'fa-utensils', color:'#D6A233', rating:4.5, reviews:45, img:'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&q=60', menu:[{item:'Pollo encebollado', precio:28},{item:'Sopa de res', precio:22},{item:'Frijoles con chicharrón', precio:18}], lat:14.89, lng:-91.61},
+        {id:4, cat:'gastronomia', nombre:'Taquería El Sabor', desc:'Tacos y antojitos', tel:'50245551124', horario:'5:00 PM - 10:00 PM', direccion:'6a Calle 1-10 Zona 1', icon:'fa-utensils', color:'#D6A233', rating:4.4, reviews:38, img:'https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?w=400&q=60', menu:[{item:'Tacos (4 und)', precio:20},{item:'Quesadillas', precio:15},{item:'Gaseosa', precio:6}], lat:14.92, lng:-91.58},
+        {id:5, cat:'gastronomia', nombre:'Panadería La Espiga', desc:'Pan y repostería', tel:'50245551125', horario:'6:00 AM - 6:00 PM', direccion:'2a Av 5-30 Zona 3', icon:'fa-bread-slice', color:'#D6A233', rating:4.7, reviews:52, img:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&q=60', menu:[{item:'Pan dulce (docena)', precio:10},{item:'Pastel de frutas', precio:35},{item:'Galletas', precio:8}], lat:14.88, lng:-91.60},
+        {id:6, cat:'ferreteria', nombre:'Ferretería A', desc:'Materiales de construcción', tel:'50245554455', horario:'7:00 AM - 5:30 PM', direccion:'1a Calle 6-12 Zona 1', icon:'fa-hammer', color:'#B5432E', rating:4.6, reviews:112, img:'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?w=400&q=60', menu:[{item:'Bolsa de cemento', precio:55},{item:'Block estándar', precio:3.5},{item:'Varilla 3/8 (6m)', precio:38}], lat:14.90, lng:-91.59},
+        {id:7, cat:'ferreteria', nombre:'Ferretería B', desc:'Herramientas y materiales', tel:'50245554466', horario:'7:30 AM - 6:00 PM', direccion:'3a Av 2-08 Zona 2', icon:'fa-hammer', color:'#B5432E', rating:4.5, reviews:98, img:'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=400&q=60', menu:[{item:'Bolsa de cemento', precio:53},{item:'Block estándar', precio:3.25},{item:'Lámina galvanizada', precio:65}], lat:14.91, lng:-91.60},
+        {id:8, cat:'ferreteria', nombre:'Ferretería C', desc:'Todo para tu construcción', tel:'50245554477', horario:'8:00 AM - 5:00 PM', direccion:'4a Calle 5-18 Zona 1', icon:'fa-hammer', color:'#B5432E', rating:4.4, reviews:76, img:'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=400&q=60', menu:[{item:'Bolsa de cemento', precio:57},{item:'Block estándar', precio:3.6},{item:'Clavos (lb)', precio:6}], lat:14.89, lng:-91.58},
+        {id:9, cat:'ferreteria', nombre:'Ferretería El Cofre', desc:'Materiales y herramientas', tel:'50245554488', horario:'7:30 AM - 5:30 PM', direccion:'6a Calle 3-22 Zona 3', icon:'fa-hammer', color:'#B5432E', rating:4.3, reviews:65, img:'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?w=400&q=60', menu:[{item:'Cemento gris', precio:56},{item:'Pegazulejo (kg)', precio:12},{item:'Cinta métrica', precio:8}], lat:14.92, lng:-91.57},
+        {id:10, cat:'ferreteria', nombre:'Maderería Don Juan', desc:'Madera y derivados', tel:'50245554499', horario:'7:00 AM - 5:00 PM', direccion:'7a Av 4-15 Zona 2', icon:'fa-tree', color:'#B5432E', rating:4.2, reviews:44, img:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=400&q=60', menu:[{item:'Tabla de pino (2m)', precio:25},{item:'Triplay 4x8', precio:45},{item:'Clavos (lb)', precio:5}], lat:14.88, lng:-91.59},
+        {id:11, cat:'tiendas', nombre:'Tienda La Esquina', desc:'Abarrotes y despensa diaria', tel:'50245555566', horario:'6:00 AM - 9:00 PM', direccion:'1a Av 2-14 Zona 1', icon:'fa-shop', color:'#0f3b5e', rating:4.3, reviews:64, img:'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?w=400&q=60', menu:[{item:'Arroz (lb)', precio:6},{item:'Frijol negro (lb)', precio:8},{item:'Gaseosa 2L', precio:14}], lat:14.90, lng:-91.60},
+        {id:12, cat:'tiendas', nombre:'Abarrotes El Progreso', desc:'Despensa familiar', tel:'50245569911', horario:'6:30 AM - 8:30 PM', direccion:'3a Calle 4-20 Zona 1', icon:'fa-shop', color:'#0f3b5e', rating:4.2, reviews:45, img:'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=400&q=60', menu:[{item:'Huevos (docena)', precio:12},{item:'Leche (1L)', precio:8},{item:'Pan dulce', precio:1.5}], lat:14.91, lng:-91.59},
+        {id:13, cat:'tiendas', nombre:'Mini Súper La Amistad', desc:'Abarrotes y productos de limpieza', tel:'50245555577', horario:'7:00 AM - 8:00 PM', direccion:'5a Av 3-16 Zona 2', icon:'fa-shop', color:'#0f3b5e', rating:4.1, reviews:33, img:'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?w=400&q=60', menu:[{item:'Aceite (lt)', precio:16},{item:'Frijol (lb)', precio:7},{item:'Jabón de barra', precio:4}], lat:14.89, lng:-91.58},
+        {id:14, cat:'tiendas', nombre:'Despensa Familiar', desc:'Todo para el hogar', tel:'50245555588', horario:'6:30 AM - 8:00 PM', direccion:'2a Av 5-10 Zona 3', icon:'fa-shop', color:'#0f3b5e', rating:4.0, reviews:28, img:'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=400&q=60', menu:[{item:'Azúcar (lb)', precio:5},{item:'Sal (lb)', precio:3},{item:'Café molido (lb)', precio:12}], lat:14.92, lng:-91.60},
+        {id:15, cat:'tiendas', nombre:'Bodega El Ahorro', desc:'Productos básicos y más', tel:'50245555599', horario:'7:00 AM - 7:30 PM', direccion:'6a Calle 1-08 Zona 1', icon:'fa-shop', color:'#0f3b5e', rating:4.2, reviews:36, img:'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?w=400&q=60', menu:[{item:'Cereal (kg)', precio:18},{item:'Leche en polvo', precio:22},{item:'Galletas', precio:6}], lat:14.88, lng:-91.61},
+        {id:16, cat:'farmacia', nombre:'Farmacia San Rafael 24H', desc:'Atención permanente', tel:'50245553344', horario:'Abierto 24 horas', direccion:'4a Calle 2-12 Zona 1', icon:'fa-pills', color:'#3F6B4F', rating:4.9, reviews:203, img:'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400&q=60', menu:[{item:'Acetaminofén 500mg (10)', precio:10},{item:'Suero oral', precio:8},{item:'Consulta rápida', precio:0}], lat:14.90, lng:-91.59},
+        {id:17, cat:'farmacia', nombre:'Botica Santa Lucía', desc:'Medicamentos genéricos', tel:'50245569922', horario:'8:00 AM - 8:00 PM', direccion:'1a Av 3-15 Zona 2', icon:'fa-pills', color:'#3F6B4F', rating:4.5, reviews:78, img:'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400&q=60', menu:[{item:'Ibuprofeno 400mg (10)', precio:15},{item:'Vitamina C (30 tabs)', precio:25},{item:'Jabón antibacterial', precio:5}], lat:14.91, lng:-91.58},
+        {id:18, cat:'farmacia', nombre:'Farmacia El Buen Samaritano', desc:'Medicamentos y cuidado personal', tel:'50245553355', horario:'7:30 AM - 9:00 PM', direccion:'5a Av 4-22 Zona 1', icon:'fa-pills', color:'#3F6B4F', rating:4.4, reviews:56, img:'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400&q=60', menu:[{item:'Omeprazol 20mg (14)', precio:18},{item:'Suero oral', precio:7},{item:'Vendas', precio:5}], lat:14.89, lng:-91.60},
+        {id:19, cat:'farmacia', nombre:'Farmácia La Cruz', desc:'Medicamentos de patente', tel:'50245553366', horario:'8:00 AM - 7:00 PM', direccion:'3a Calle 6-18 Zona 3', icon:'fa-pills', color:'#3F6B4F', rating:4.3, reviews:42, img:'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400&q=60', menu:[{item:'Amoxicilina (20)', precio:22},{item:'Jarabe para la tos', precio:14},{item:'Termómetro', precio:10}], lat:14.92, lng:-91.59},
+        {id:20, cat:'farmacia', nombre:'Farmacia Central', desc:'Medicamentos y primeros auxilios', tel:'50245553377', horario:'7:00 AM - 8:30 PM', direccion:'7a Av 2-14 Zona 1', icon:'fa-pills', color:'#3F6B4F', rating:4.6, reviews:61, img:'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400&q=60', menu:[{item:'Paracetamol (10)', precio:9},{item:'Gasas y vendas', precio:6},{item:'Alcohol', precio:8}], lat:14.88, lng:-91.58},
+        {id:21, cat:'agroservicio', nombre:'Agroservicio El Surco', desc:'Insumos agrícolas y veterinaria', tel:'50245552233', horario:'7:00 AM - 6:00 PM', direccion:'2a Av 5-08 Zona 2', icon:'fa-seedling', color:'#3F6B4F', rating:4.7, reviews:89, img:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=400&q=60', menu:[{item:'Fertilizante triple 15 (qq)', precio:210},{item:'Fungicida sistémico (lt)', precio:85},{item:'Vacuna pecuaria (dosis)', precio:12}], lat:14.90, lng:-91.60},
+        {id:22, cat:'agroservicio', nombre:'Veterinaria Don Pepe', desc:'Atención animal y medicinas', tel:'50245552244', horario:'8:00 AM - 5:30 PM', direccion:'4a Calle 3-20 Zona 1', icon:'fa-dog', color:'#3F6B4F', rating:4.6, reviews:67, img:'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=400&q=60', menu:[{item:'Consulta veterinaria', precio:50},{item:'Vacuna antirrábica', precio:20},{item:'Desparasitante', precio:15}], lat:14.91, lng:-91.59},
+        {id:23, cat:'agroservicio', nombre:'Semillero La Esperanza', desc:'Semillas y abonos', tel:'50245552255', horario:'7:30 AM - 5:00 PM', direccion:'6a Calle 1-16 Zona 3', icon:'fa-seedling', color:'#3F6B4F', rating:4.5, reviews:54, img:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=400&q=60', menu:[{item:'Semilla de maíz (lb)', precio:18},{item:'Abono orgánico (qq)', precio:45},{item:'Fumigador', precio:35}], lat:14.89, lng:-91.58},
+        {id:24, cat:'agroservicio', nombre:'Agroinsumos El Trébol', desc:'Todo para el campo', tel:'50245552266', horario:'7:00 AM - 6:30 PM', direccion:'1a Av 4-10 Zona 2', icon:'fa-seedling', color:'#3F6B4F', rating:4.4, reviews:48, img:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=400&q=60', menu:[{item:'Herbicida (lt)', precio:65},{item:'Fertilizante foliar', precio:40},{item:'Manguera (m)', precio:4}], lat:14.92, lng:-91.57},
+        {id:25, cat:'agroservicio', nombre:'Veterinaria El Potrero', desc:'Cuidado de animales mayores', tel:'50245552277', horario:'8:00 AM - 5:00 PM', direccion:'5a Av 2-18 Zona 1', icon:'fa-horse', color:'#3F6B4F', rating:4.3, reviews:39, img:'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=400&q=60', menu:[{item:'Consulta equina', precio:60},{item:'Vitaminas (dosis)', precio:18},{item:'Herradura', precio:12}], lat:14.88, lng:-91.59},
+        {id:26, cat:'libreria', nombre:'Librería El Estudiante', desc:'Útiles escolares y copias', tel:'50245556677', horario:'7:00 AM - 6:00 PM', direccion:'3a Calle 5-14 Zona 1', icon:'fa-book', color:'#0f3b5e', rating:4.5, reviews:55, img:'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=400&q=60', menu:[{item:'Copia B/N', precio:0.5},{item:'Cuaderno 100 hojas', precio:12},{item:'Impresión color', precio:2}], lat:14.90, lng:-91.59},
+        {id:27, cat:'libreria', nombre:'Papelería La Hoja', desc:'Material de oficina', tel:'50245556688', horario:'8:00 AM - 6:00 PM', direccion:'7a Av 4-22 Zona 2', icon:'fa-book', color:'#0f3b5e', rating:4.3, reviews:42, img:'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=400&q=60', menu:[{item:'Resma de papel', precio:25},{item:'Bolígrafo (caja)', precio:8},{item:'Marcadores', precio:6}], lat:14.91, lng:-91.58},
+        {id:28, cat:'libreria', nombre:'Librería Centro', desc:'Libros y revistas', tel:'50245556699', horario:'9:00 AM - 6:00 PM', direccion:'2a Av 3-12 Zona 1', icon:'fa-book', color:'#0f3b5e', rating:4.4, reviews:33, img:'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=400&q=60', menu:[{item:'Libro de texto', precio:30},{item:'Cuaderno universitario', precio:18},{item:'Carpeta', precio:5}], lat:14.89, lng:-91.60},
+        {id:29, cat:'libreria', nombre:'Librería El Saber', desc:'Libros y material didáctico', tel:'50245556700', horario:'8:30 AM - 5:30 PM', direccion:'4a Calle 6-20 Zona 3', icon:'fa-book', color:'#0f3b5e', rating:4.6, reviews:47, img:'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=400&q=60', menu:[{item:'Libro infantil', precio:20},{item:'Mapa didáctico', precio:12},{item:'Pizarra pequeña', precio:18}], lat:14.92, lng:-91.59},
+        {id:30, cat:'taller', nombre:'Taller Mecánico Hnos Gómez', desc:'Repuestos y reparación', tel:'50245557788', horario:'8:00 AM - 5:00 PM', direccion:'1a Calle 7-08 Zona 1', icon:'fa-screwdriver-wrench', color:'#B5432E', rating:4.4, reviews:48, img:'https://images.unsplash.com/photo-1487754180451-c456f719a1fc?w=400&q=60', menu:[{item:'Cambio de aceite', precio:65},{item:'Balanceo de llantas', precio:40},{item:'Revisión general', precio:50}], lat:14.90, lng:-91.60},
+        {id:31, cat:'taller', nombre:'Mecánica El Turbo', desc:'Especialidad en motores', tel:'50245557799', horario:'7:30 AM - 5:30 PM', direccion:'3a Av 5-16 Zona 2', icon:'fa-screwdriver-wrench', color:'#B5432E', rating:4.5, reviews:52, img:'https://images.unsplash.com/photo-1487754180451-c456f719a1fc?w=400&q=60', menu:[{item:'Diagnóstico motor', precio:70},{item:'Afinación', precio:55},{item:'Cambio de batería', precio:45}], lat:14.91, lng:-91.59},
+        {id:32, cat:'taller', nombre:'Mecánico de Motos Don Toño', desc:'Reparación de motocicletas', tel:'50245569966', horario:'7:30 AM - 5:30 PM', direccion:'6a Calle 2-10 Zona 3', icon:'fa-motorcycle', color:'#B5432E', rating:4.6, reviews:55, img:'https://images.unsplash.com/photo-1558981803-84b25b1a2145?w=400&q=60', menu:[{item:'Cambio de aceite moto', precio:45},{item:'Revisión de motor', precio:60},{item:'Cambio de frenos', precio:35}], lat:14.89, lng:-91.58},
+        {id:33, cat:'taller', nombre:'Llantera El Camino', desc:'Venta y reparación de llantas', tel:'50245557800', horario:'8:00 AM - 6:00 PM', direccion:'4a Calle 3-18 Zona 1', icon:'fa-tire', color:'#B5432E', rating:4.2, reviews:36, img:'https://images.unsplash.com/photo-1487754180451-c456f719a1fc?w=400&q=60', menu:[{item:'Llanta 15"', precio:120},{item:'Parche', precio:15},{item:'Rotación', precio:25}], lat:14.92, lng:-91.57},
+        {id:34, cat:'oficios', nombre:'Electricista Marvin Chic', desc:'Instalaciones eléctricas', tel:'50245558899', horario:'A domicilio, cita previa', direccion:'2a Av 4-12 Zona 2', icon:'fa-bolt', color:'#D6A233', rating:4.6, reviews:32, img:'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=400&q=60', menu:[{item:'Visita diagnóstico', precio:50},{item:'Instalación de tomacorriente', precio:75}], lat:14.90, lng:-91.59},
+        {id:35, cat:'oficios', nombre:'Abogado Lic. Rodolfo Méndez', desc:'Asesoría legal y notarías', tel:'50245561122', horario:'9:00 AM - 6:00 PM', direccion:'5a Av 2-14 Zona 1', icon:'fa-gavel', color:'#B5432E', rating:4.9, reviews:43, img:'https://images.unsplash.com/photo-1589391886645-d51941baf7fb?w=400&q=60', menu:[{item:'Consulta legal', precio:120},{item:'Redacción de contratos', precio:250},{item:'Acta notarial', precio:80}], lat:14.91, lng:-91.60},
+        {id:36, cat:'oficios', nombre:'Contador Edgar Sosa', desc:'Contabilidad e impuestos', tel:'50245563344', horario:'8:00 AM - 4:00 PM', direccion:'7a Av 3-16 Zona 2', icon:'fa-calculator', color:'#3F6B4F', rating:4.7, reviews:36, img:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=400&q=60', menu:[{item:'Declaración ISR', precio:180},{item:'Auditoría anual', precio:450},{item:'Asesoría contable', precio:100}], lat:14.88, lng:-91.59},
+        {id:37, cat:'oficios', nombre:'Fontanería El Grifo', desc:'Reparación de tuberías', tel:'50245564455', horario:'7:00 AM - 5:00 PM', direccion:'1a Calle 6-10 Zona 1', icon:'fa-wrench', color:'#D6A233', rating:4.6, reviews:47, img:'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=400&q=60', menu:[{item:'Reparación de fuga', precio:80},{item:'Instalación de lavatorio', precio:120},{item:'Cambio de tubería', precio:150}], lat:14.92, lng:-91.58},
+        {id:38, cat:'oficios', nombre:'Soldador Don Mario', desc:'Soldadura de estructuras', tel:'50245565566', horario:'7:30 AM - 5:30 PM', direccion:'3a Av 5-20 Zona 3', icon:'fa-fire', color:'#B5432E', rating:4.7, reviews:38, img:'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?w=400&q=60', menu:[{item:'Soldadura de portón', precio:200},{item:'Reparación de estructura', precio:120},{item:'Trabajo en hierro (medida)', precio:100}], lat:14.89, lng:-91.60},
+        {id:39, cat:'oficios', nombre:'Albañil Jesús Pérez', desc:'Construcción y acabados', tel:'50245566677', horario:'6:30 AM - 5:00 PM', direccion:'2a Av 4-18 Zona 1', icon:'fa-trowel-bricks', color:'#0f3b5e', rating:4.8, reviews:52, img:'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=400&q=60', menu:[{item:'Levantamiento de pared', precio:180},{item:'Repello y acabado', precio:140},{item:'Columna de concreto', precio:220}], lat:14.90, lng:-91.61},
+      ];
+      AppData.nextId.comercio = 40;
+    }
+
+    if (AppData.contactos.length === 0) {
+      AppData.contactos = [
+        {id:101, nombre:'Pastor Carlos Gómez', desc:'Consejería espiritual', tel:'50241110050', rating:4.9, img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=60', cat:'contactos', horario:'8:00 AM - 6:00 PM', direccion:'3a Av 2-15 Zona 1'},
+        {id:102, nombre:'Consultor José Ramírez', desc:'Asesoría empresarial', tel:'50241110051', rating:4.7, img:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&q=60', cat:'contactos', horario:'9:00 AM - 5:00 PM', direccion:'5a Calle 4-20 Zona 2'},
+        {id:103, nombre:'Jugador de fútbol Pedro', desc:'Entrenamiento personalizado', tel:'50241110052', rating:4.8, img:'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&q=60', cat:'contactos', horario:'4:00 PM - 8:00 PM', direccion:'Cancha Municipal Zona 1'},
+        {id:104, nombre:'Psicóloga Ana Méndez', desc:'Terapia y orientación', tel:'50241110053', rating:4.9, img:'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&q=60', cat:'contactos', horario:'8:30 AM - 6:00 PM', direccion:'2a Av 3-10 Zona 1'},
+      ];
+    }
+
+    if (AppData.promos.length === 0) {
+      AppData.promos = [
+        {nombre:'Verduras de temporada -20%', comercio:'Tienda La Esquina', color:'#3F6B4F', icon:'fa-tags'},
+        {nombre:'2x1 en tamales los sábados', comercio:'Comedor Doña Herlinda', color:'#D6A233', icon:'fa-utensils'},
+        {nombre:'Cemento a Q53 esta semana', comercio:'Ferretería B', color:'#B5432E', icon:'fa-hammer'},
+        {nombre:'Descuento en consulta legal', comercio:'Abogado Lic. Méndez', color:'#B5432E', icon:'fa-gavel'},
+      ];
+    }
+
+    if (AppData.bannerPromos.length === 0) {
+      AppData.bannerPromos = [
+        {nombre:'Ferretería B', desc:'Cemento Q53 esta semana', img:'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=400&q=60', link:'#', color:'#B5432E'},
+        {nombre:'Comedor Doña Herlinda', desc:'2x1 en pepián', img:'https://images.unsplash.com/photo-1552566626-52f8b828add9?w=400&q=60', link:'#', color:'#D6A233'},
+        {nombre:'Agroservicio El Surco', desc:'Fertilizante en oferta', img:'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=400&q=60', link:'#', color:'#3F6B4F'},
+        {nombre:'Farmacia San Rafael', desc:'Consulta gratuita', img:'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400&q=60', link:'#', color:'#0f3b5e'},
+      ];
+    }
+
+    if (AppData.buses.length === 0) {
+      AppData.buses = [
+        {id:1, ruta:'Sipacapa → San Marcos', destino:'San Marcos', salida:'5:30 AM', llegada:'6:30 AM', precio:15, empresa:'Transportes San Marcos', tipo:'Directo'},
+        {id:2, ruta:'Sipacapa → San Marcos', destino:'San Marcos', salida:'7:00 AM', llegada:'8:00 AM', precio:15, empresa:'Transportes San Marcos', tipo:'Directo'},
+        {id:3, ruta:'Sipacapa → San Marcos', destino:'San Marcos', salida:'9:30 AM', llegada:'10:30 AM', precio:15, empresa:'Transportes San Marcos', tipo:'Directo'},
+        {id:4, ruta:'Sipacapa → San Marcos', destino:'San Marcos', salida:'12:00 PM', llegada:'1:00 PM', precio:15, empresa:'Transportes San Marcos', tipo:'Directo'},
+        {id:5, ruta:'Sipacapa → San Marcos', destino:'San Marcos', salida:'2:30 PM', llegada:'3:30 PM', precio:15, empresa:'Transportes San Marcos', tipo:'Directo'},
+        {id:6, ruta:'Sipacapa → San Marcos', destino:'San Marcos', salida:'5:00 PM', llegada:'6:00 PM', precio:15, empresa:'Transportes San Marcos', tipo:'Directo'},
+        {id:7, ruta:'San Marcos → Sipacapa', destino:'Sipacapa', salida:'6:00 AM', llegada:'7:00 AM', precio:15, empresa:'Transportes San Marcos', tipo:'Directo'},
+        {id:8, ruta:'San Marcos → Sipacapa', destino:'Sipacapa', salida:'8:30 AM', llegada:'9:30 AM', precio:15, empresa:'Transportes San Marcos', tipo:'Directo'},
+        {id:9, ruta:'San Marcos → Sipacapa', destino:'Sipacapa', salida:'11:00 AM', llegada:'12:00 PM', precio:15, empresa:'Transportes San Marcos', tipo:'Directo'},
+        {id:10, ruta:'San Marcos → Sipacapa', destino:'Sipacapa', salida:'2:00 PM', llegada:'3:00 PM', precio:15, empresa:'Transportes San Marcos', tipo:'Directo'},
+        {id:11, ruta:'San Marcos → Sipacapa', destino:'Sipacapa', salida:'4:30 PM', llegada:'5:30 PM', precio:15, empresa:'Transportes San Marcos', tipo:'Directo'},
+        {id:12, ruta:'San Marcos → Sipacapa', destino:'Sipacapa', salida:'7:00 PM', llegada:'8:00 PM', precio:15, empresa:'Transportes San Marcos', tipo:'Directo'},
+        {id:13, ruta:'Sipacapa → Huehuetenango', destino:'Huehuetenango', salida:'6:00 AM', llegada:'8:30 AM', precio:40, empresa:'Transportes Huehue', tipo:'Directo'},
+        {id:14, ruta:'Sipacapa → Huehuetenango', destino:'Huehuetenango', salida:'10:00 AM', llegada:'12:30 PM', precio:40, empresa:'Transportes Huehue', tipo:'Directo'},
+        {id:15, ruta:'Sipacapa → Huehuetenango', destino:'Huehuetenango', salida:'2:00 PM', llegada:'4:30 PM', precio:40, empresa:'Transportes Huehue', tipo:'Directo'},
+        {id:16, ruta:'Sipacapa → Huehuetenango', destino:'Huehuetenango', salida:'5:00 PM', llegada:'7:30 PM', precio:40, empresa:'Transportes Huehue', tipo:'Directo'},
+        {id:17, ruta:'Huehuetenango → Sipacapa', destino:'Sipacapa', salida:'7:00 AM', llegada:'9:30 AM', precio:40, empresa:'Transportes Huehue', tipo:'Directo'},
+        {id:18, ruta:'Huehuetenango → Sipacapa', destino:'Sipacapa', salida:'11:00 AM', llegada:'1:30 PM', precio:40, empresa:'Transportes Huehue', tipo:'Directo'},
+        {id:19, ruta:'Huehuetenango → Sipacapa', destino:'Sipacapa', salida:'3:00 PM', llegada:'5:30 PM', precio:40, empresa:'Transportes Huehue', tipo:'Directo'},
+        {id:20, ruta:'Huehuetenango → Sipacapa', destino:'Sipacapa', salida:'6:00 PM', llegada:'8:30 PM', precio:40, empresa:'Transportes Huehue', tipo:'Directo'},
+      ];
+    }
+
+    if (AppData.muroPosts.length === 0) {
+      AppData.muroPosts = [
+        {id:1, userId:1, userName:'Juan Pérez', tipo:'Aviso', titulo:'Se necesita jornalero', fecha:'Hoy · Urgente', icon:'fa-person-walking', likes:5, comments:[]},
+        {id:2, userId:2, userName:'María López', tipo:'Evento', titulo:'Feria patronal de Sipacapa', fecha:'20 de julio', icon:'fa-champagne-glasses', likes:12, comments:[]},
+        {id:3, userId:1, userName:'Juan Pérez', tipo:'Aviso', titulo:'Torneo de fútbol barrial', fecha:'Sábado 6:00 PM', icon:'fa-futbol', likes:8, comments:[]},
+        {id:4, userId:2, userName:'María López', tipo:'Aviso', titulo:'Jornada médica gratuita', fecha:'Próximo lunes', icon:'fa-briefcase-medical', likes:3, comments:[]},
+        {id:5, userId:1, userName:'Juan Pérez', tipo:'Aviso', titulo:'Corte de agua mañana 8am-12pm', fecha:'Aviso municipal', icon:'fa-droplet', likes:6, comments:[]},
+      ];
+      AppData.nextId.muro = 100;
+    }
+
+    if (AppData.ofrezcoPosts.length === 0) {
+      AppData.ofrezcoPosts = [
+        {id:1, userId:1, userName:'Juan Pérez', nombre:'Vendo laptop usada', desc:'HP Pavilion i5, 8GB RAM', precio:1800, img:'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400&q=60', contacto:'50241110099', cat:'ofrezco', likes:4, comments:[]},
+        {id:2, userId:2, userName:'María López', nombre:'Sillón en buen estado', desc:'Color beige, 3 plazas', precio:350, img:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&q=60', contacto:'50241110098', cat:'ofrezco', likes:7, comments:[]},
+        {id:3, userId:1, userName:'Juan Pérez', nombre:'Bicicleta de montaña', desc:'R29, frenos de disco', precio:1200, img:'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=400&q=60', contacto:'50241110097', cat:'ofrezco', likes:2, comments:[]},
+        {id:4, userId:2, userName:'María López', nombre:'Celular Samsung A12', desc:'Usado, buen estado', precio:750, img:'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=400&q=60', contacto:'50241110096', cat:'ofrezco', likes:9, comments:[]},
+      ];
+      AppData.nextId.oferta = 200;
+    }
+
+    if (AppData.drivers.length === 0) {
+      AppData.drivers = [
+        {id:1, nombre:'Carlos Pérez', tipo:'MotoTaxi', telefono:'50241110001', placa:'MTC-123', rating:4.9, disponible:true},
+        {id:2, nombre:'María López', tipo:'MotoTaxi', telefono:'50241110002', placa:'MTC-456', rating:4.7, disponible:true},
+        {id:3, nombre:'Juan Ramírez', tipo:'TukTuk', telefono:'50241110003', placa:'TUK-789', rating:4.8, disponible:true},
+        {id:4, nombre:'Ana García', tipo:'TukTuk', telefono:'50241110004', placa:'TUK-101', rating:4.6, disponible:false},
+        {id:5, nombre:'Luis Martínez', tipo:'Taxi', telefono:'50241110005', placa:'TAX-202', rating:4.9, disponible:true},
+        {id:6, nombre:'Sofía Hernández', tipo:'Taxi', telefono:'50241110006', placa:'TAX-303', rating:4.5, disponible:true},
+        {id:7, nombre:'Pedro Gómez', tipo:'Pickup', telefono:'50241110007', placa:'PKP-404', rating:4.7, disponible:true},
+        {id:8, nombre:'Lucía Fernández', tipo:'Pickup', telefono:'50241110008', placa:'PKP-505', rating:4.8, disponible:false},
+        {id:9, nombre:'Miguel Torres', tipo:'Microbus', telefono:'50241110009', placa:'MIC-606', rating:4.6, disponible:true},
+        {id:10, nombre:'Elena Ruiz', tipo:'Microbus', telefono:'50241110010', placa:'MIC-707', rating:4.4, disponible:true},
+        {id:11, nombre:'Diego Flores', tipo:'Bus Express', telefono:'50241110011', placa:'BEX-808', rating:4.8, disponible:true},
+        {id:12, nombre:'Carmen Vega', tipo:'Bus Express', telefono:'50241110012', placa:'BEX-909', rating:4.5, disponible:false},
+      ];
+    }
+
+    if (AppData.empleosPersonal.length === 0) {
+      AppData.empleosPersonal = [
+        {puesto:'Dependiente de Agroservicio', empresa:'Agroservicio El Surco', detalle:'Medio tiempo, experiencia en atención al cliente', icon:'fa-seedling'},
+        {puesto:'Ayudante de cocina', empresa:'Comedor Doña Herlinda', detalle:'Turno matutino, disponibilidad inmediata', icon:'fa-utensils'},
+        {puesto:'Motorista de reparto', empresa:'Ferretería A', detalle:'Licencia tipo A vigente', icon:'fa-truck'},
+        {puesto:'Soldador con experiencia', empresa:'Soldador Don Mario', detalle:'Experiencia en hierro y acero', icon:'fa-fire'},
+        {puesto:'Asistente contable', empresa:'Contador Edgar Sosa', detalle:'Estudiante de contabilidad', icon:'fa-calculator'},
+      ];
+    }
+
+    if (AppData.empleosBusco.length === 0) {
+      AppData.empleosBusco = [
+        {puesto:'Perito Contador', detalle:'Especializado en gestión de inventarios y control de caja', icon:'fa-calculator'},
+        {puesto:'Albañil con experiencia', detalle:'8 años de experiencia en obra gris y acabados', icon:'fa-trowel-bricks'},
+        {puesto:'Niñera / cuidado de adultos mayores', detalle:'Disponibilidad de lunes a sábado', icon:'fa-hand-holding-heart'},
+        {puesto:'Técnico en electrónica', detalle:'Reparación de equipos electrónicos', icon:'fa-microchip'},
+        {puesto:'Abogado laboralista', detalle:'Experiencia en derecho laboral', icon:'fa-gavel'},
+        {puesto:'Fontanero certificado', detalle:'Instalaciones y reparaciones', icon:'fa-wrench'},
+      ];
+    }
+
+    if (AppData.marketplace.length === 0) {
+      AppData.marketplace = [
+        {id:1, nombre:'Bolsa de cemento gris', tienda:'Ferretería A', precio:55, cat:'materiales', img:'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=400&q=60'},
+        {id:2, nombre:'Varilla 3/8 x 6m', tienda:'Ferretería B', precio:38, cat:'materiales', img:'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=400&q=60'},
+        {id:3, nombre:'Lámina galvanizada', tienda:'Ferretería C', precio:65, cat:'materiales', img:'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=400&q=60'},
+        {id:4, nombre:'Fertilizante triple 15', tienda:'Agroservicio El Surco', precio:210, cat:'agro', img:'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=400&q=60'},
+        {id:5, nombre:'Kit de herramientas básico', tienda:'Ferretería A', precio:120, cat:'herramientas', img:'https://images.unsplash.com/photo-1581147036324-c1c89c2c8b5c?w=400&q=60'},
+        {id:6, nombre:'Vacuna pecuaria (dosis)', tienda:'Agroservicio El Surco', precio:12, cat:'agro', img:'https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=400&q=60'},
+        {id:7, nombre:'Caldo de res', tienda:'Comedor Doña Herlinda', precio:25, cat:'alimentos', img:'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&q=60'},
+        {id:8, nombre:'Pepián de pollo', tienda:'Comedor Doña Herlinda', precio:30, cat:'alimentos', img:'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400&q=60'},
+        {id:9, nombre:'Laptop HP usada (oferta)', tienda:'DigitalTech', precio:1800, cat:'ofertas', img:'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400&q=60'},
+        {id:10, nombre:'Monitor 24" (liquidación)', tienda:'DigitalTech', precio:650, cat:'liquidacion', img:'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=400&q=60'},
+        {id:11, nombre:'Arroz 5lb (próximo vencimiento)', tienda:'Tienda La Esquina', precio:22, cat:'proximo', img:'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&q=60'},
+        {id:12, nombre:'Frijol 2lb (oferta especial)', tienda:'Tienda La Esquina', precio:14, cat:'ofertas', img:'https://images.unsplash.com/photo-1590779033100-9f60a05a013d?w=400&q=60'},
+        {id:13, nombre:'Cemento oferta', tienda:'Ferretería B', precio:53, cat:'ofertas', img:'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=400&q=60'},
+      ];
+    }
+
+    AppData.nextId.comentario = 300;
+    AppData.nextId.notificacion = 1;
+    saveData();
+  }
+
+  const CATEGORIES = [
+    {id:'tiendas', label:'Tiendas y Abarrotes', icon:'fa-shop', color:'#0f3b5e'},
+    {id:'ferreteria', label:'Ferretería y Construcción', icon:'fa-hammer', color:'#B5432E'},
+    {id:'farmacia', label:'Farmacias y Salud', icon:'fa-pills', color:'#3F6B4F'},
+    {id:'gastronomia', label:'Gastronomía y Comedores', icon:'fa-utensils', color:'#D6A233'},
+    {id:'agroservicio', label:'Agroservicios y Veterinaria', icon:'fa-seedling', color:'#3F6B4F'},
+    {id:'libreria', label:'Librerías y Papelerías', icon:'fa-book', color:'#0f3b5e'},
+    {id:'taller', label:'Talleres y Repuestos', icon:'fa-screwdriver-wrench', color:'#B5432E'},
+    {id:'oficios', label:'Oficios y Servicios', icon:'fa-briefcase', color:'#D6A233'},
+    {id:'contactos', label:'Contactos', icon:'fa-address-book', color:'#8B5CF6'},
+  ];
+  window.CATEGORIES = CATEGORIES;
+
+  // ============================================================
+  // 3. SISTEMA DE AUTENTICACIÓN CON PERSISTENCIA
+  // ============================================================
+  function loginUser(email, password) {
+    const user = AppData.usuarios.find(u => u.email === email && u.password === password);
+    if (user) {
+      AppData.currentUser = user;
+      saveData();
+      showToast(`Bienvenido ${user.nombre}`, 'success');
+      updateNavBadge();
+      renderAll();
+      navigateTo('home');
+      return true;
+    } else {
+      showToast('Credenciales incorrectas', 'error');
+      return false;
+    }
+  }
+
+  function logoutUser() {
+    AppData.currentUser = null;
+    saveData();
+    showToast('Sesión cerrada', 'info');
+    updateNavBadge();
+    renderAll();
+    navigateTo('home');
+  }
+
+  function registerUser(nombre, email, password, telefono) {
+    if (AppData.usuarios.find(u => u.email === email)) {
+      showToast('El correo ya está registrado', 'error');
+      return false;
+    }
+    const newUser = {
+      id: AppData.nextId.usuario++,
+      nombre,
+      email,
+      password,
+      telefono,
+      avatar: `https://i.pravatar.cc/150?img=${AppData.nextId.usuario}`,
+      bio: 'Usuario de Sipacapa Conecta'
+    };
+    AppData.usuarios.push(newUser);
+    AppData.currentUser = newUser;
+    saveData();
+    showToast(`¡Bienvenido ${nombre}!`, 'success');
+    updateNavBadge();
+    renderAll();
+    navigateTo('home');
+    return true;
+  }
+
+  // ============================================================
+  // 4. SISTEMA DE NOTIFICACIONES
+  // ============================================================
+  function addNotification(text, icon = 'fa-bell') {
+    const notif = {
+      id: AppData.nextId.notificacion++,
+      text,
+      icon,
+      time: new Date().toLocaleTimeString(),
+      read: false
+    };
+    AppData.notificaciones.unshift(notif);
+    saveData();
+    updateNavBadge();
+  }
+
+  function updateNavBadge() {
+    document.querySelectorAll('.nav-item .badge').forEach(b => b.remove());
+    const unread = AppData.notificaciones.filter(n => !n.read).length;
+    if (unread > 0) {
+      const profileBtn = document.querySelector('.nav-item[data-nav="profile"]');
+      if (profileBtn) {
+        const badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.textContent = unread;
+        profileBtn.appendChild(badge);
+      }
+    }
+  }
+
+  function markNotificationsRead() {
+    AppData.notificaciones.forEach(n => n.read = true);
+    saveData();
+    updateNavBadge();
+    renderProfile();
+  }
+
+  // ============================================================
+  // 5. RENDER FUNCTIONS (con Skeleton Loading)
+  // ============================================================
+  let renderTimeout = null;
+
+  function renderAll() {
+    clearTimeout(renderTimeout);
+    renderTimeout = setTimeout(() => {
+      renderCategories();
+      renderPromos();
+      renderBannerPromos();
+      renderMuroHome();
+      renderMarketplaceFeed();
+      renderDirectory();
+      renderFood();
+      renderJobs();
+      renderTransport();
+      renderBuses();
+      renderCommunityFull();
+      renderMarketplaceFull('all');
+      renderProfile();
+      renderRegister();
+      updateStats();
+      saveData();
+    }, 50);
+  }
+
+  function renderWithSkeleton(containerId, renderFn, data) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    // Show skeletons
+    container.innerHTML = `
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+    `;
+    setTimeout(() => {
+      renderFn(data);
+    }, 200);
+  }
+
+  function updateStats() {
+    document.getElementById('statUsers').textContent = AppData.usuarios.length;
+    document.getElementById('statComercios').textContent = AppData.comercios.length;
+    document.getElementById('statOfertas').textContent = AppData.ofrezcoPosts.length + AppData.marketplace.length;
+    document.getElementById('statEmpleos').textContent = AppData.empleosPersonal.length + AppData.empleosBusco.length;
+  }
+
+  function renderCategories() {
+    const grid = document.getElementById('categoryGrid');
+    grid.innerHTML = CATEGORIES.map(c => `
+      <div class="cat-card" data-cat="${c.id}" onclick="openDirectorio('${c.id}')">
+        <i class="fa-solid ${c.icon}" style="color:${c.color}"></i>
+        <span>${c.label}</span>
+      </div>
+    `).join('');
+  }
+
+  function renderPromos() {
+    const row = document.getElementById('promoRow');
+    row.innerHTML = AppData.promos.map(p => `
+      <div class="promo-card">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center mb-2" style="background:${p.color}22">
+          <i class="fa-solid ${p.icon} text-[13px]" style="color:${p.color}"></i>
+        </div>
+        <p class="text-[12px] font-semibold leading-tight">${p.nombre}</p>
+        <p class="text-[10.5px] text-stone-500 mt-0.5">${p.comercio}</p>
+      </div>
+    `).join('');
+  }
+
+  function renderBannerPromos() {
+    const container = document.getElementById('bannerPromos');
+    if (!container) return;
+    container.innerHTML = AppData.bannerPromos.map(b => `
+      <div class="banner-promo min-w-[200px]" onclick="showToast('Promoción de ${b.nombre}', 'info')">
+        <img src="${b.img}" alt="${b.nombre}" loading="lazy">
+        <div class="info">
+          <h4 style="color:${b.color}">${b.nombre}</h4>
+          <p>${b.desc}</p>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderMuroHome() {
+    const list = document.getElementById('muroList');
+    const posts = AppData.muroPosts.slice(0, 3);
+    if (posts.length === 0) {
+      list.innerHTML = `<div class="empty-state"><i class="fa-regular fa-newspaper"></i><p>Sin publicaciones recientes</p></div>`;
+      return;
+    }
+    list.innerHTML = posts.map(m => `
+      <div class="muro-card fade-in" onclick="openPublicacion(${m.id})">
+        <div class="w-9 h-9 rounded-lg bg-[#0f3b5e]/10 flex items-center justify-center flex-shrink-0">
+          <i class="fa-solid ${m.icon || 'fa-comment'} text-[#0f3b5e] text-[13px]"></i>
+        </div>
+        <div class="flex-1">
+          <p class="text-[12.5px] font-semibold">${esc(m.titulo)}</p>
+          <div class="flex items-center gap-2 text-[10px] text-stone-500">
+            <span>${esc(m.fecha)}</span>
+            <span>·</span>
+            <span>${esc(m.userName)}</span>
+            <span>·</span>
+            <span><i class="fa-regular fa-heart"></i> ${m.likes || 0}</span>
+          </div>
+          <span class="text-[9px] bg-[#eef5fa] px-2 py-0.5 rounded-full">${esc(m.tipo || 'Aviso')}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderCommunityFull() {
+    const list = document.getElementById('communityList');
+    if (AppData.muroPosts.length === 0) {
+      list.innerHTML = `<div class="empty-state"><i class="fa-regular fa-newspaper"></i><p>No hay publicaciones. ¡Sé el primero en publicar!</p></div>`;
+      return;
+    }
+    list.innerHTML = AppData.muroPosts.map(m => `
+      <div class="business-card fade-in" onclick="openPublicacion(${m.id})">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-[#0f3b5e]/10 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid ${m.icon || 'fa-comment'} text-[#0f3b5e] text-[13px]"></i>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center gap-2">
+              <p class="text-[12.5px] font-semibold">${esc(m.titulo)}</p>
+              <span class="text-[9px] bg-[#eef5fa] px-2 py-0.5 rounded-full">${esc(m.tipo || 'Aviso')}</span>
+            </div>
+            <div class="flex items-center gap-2 text-[10px] text-stone-500">
+              <span>${esc(m.fecha)}</span>
+              <span>·</span>
+              <span>${esc(m.userName)}</span>
+              <span>·</span>
+              <span><i class="fa-regular fa-heart"></i> ${m.likes || 0}</span>
+            </div>
+          </div>
+        </div>
+        ${m.comments && m.comments.length > 0 ? `<div class="mt-2 text-[10px] text-stone-500"><i class="fa-regular fa-comment"></i> ${m.comments.length} comentarios</div>` : ''}
+        ${m.userId === AppData.currentUser?.id ? `
+          <div class="flex gap-2 mt-2">
+            <button onclick="event.stopPropagation();eliminarPublicacion(${m.id})" class="btn-primary btn-primary-danger text-[10px] py-1 px-2">Eliminar</button>
+          </div>
+        ` : ''}
+      </div>
+    `).join('');
+  }
+
+  function renderMarketplaceFeed() {
+    const feed = document.getElementById('marketplaceFeed');
+    const items = [...AppData.marketplace.slice(0, 4), ...AppData.ofrezcoPosts.slice(0, 2)];
+    if (items.length === 0) {
+      feed.innerHTML = `<div class="col-span-2 empty-state"><i class="fa-solid fa-store"></i><p>No hay ofertas disponibles</p></div>`;
+      return;
+    }
+    feed.innerHTML = items.map(p => {
+      const isOffer = p.cat === 'ofrezco';
+      return `
+      <div class="product-card p-2 flex flex-col items-start" onclick="${isOffer ? `openOferta(${p.id})` : `cotizar('${esc(p.nombre).replace(/'/g,"\\'")}')`}">
+        <img src="${p.img}" alt="${esc(p.nombre)}" class="w-full h-20 object-cover rounded-xl mb-1" loading="lazy">
+        <span class="font-semibold text-[11px] leading-tight">${esc(p.nombre)}</span>
+        <span class="badge-price text-[10px] mt-0.5">Q${p.precio}</span>
+        <span class="text-[9px] text-stone-500">${esc(p.tienda || 'Ofrezco')}</span>
+        <button onclick="event.stopPropagation();cotizar('${esc(p.nombre).replace(/'/g,"\\'")}')" class="btn-primary text-[10px] py-1 px-2 mt-1 w-full justify-center">Cotizar</button>
+      </div>
+    `}).join('');
+  }
+
+  function renderMarketplaceFull(filter) {
+    const full = document.getElementById('marketplaceFull');
+    let list = [];
+    const searchTerm = document.getElementById('marketSearch')?.value?.toLowerCase() || '';
+    if (filter === 'ofrezco') {
+      list = AppData.ofrezcoPosts.map(p => ({...p, cat:'ofrezco', tienda:'Ofrezco'}));
+    } else if (filter === 'all') {
+      list = [...AppData.marketplace, ...AppData.ofrezcoPosts.map(p => ({...p, cat:'ofrezco', tienda:'Ofrezco'}))];
+    } else {
+      list = AppData.marketplace.filter(p => p.cat === filter);
+    }
+    if (searchTerm) {
+      list = list.filter(p => 
+        p.nombre.toLowerCase().includes(searchTerm) || 
+        (p.tienda && p.tienda.toLowerCase().includes(searchTerm)) ||
+        (p.desc && p.desc.toLowerCase().includes(searchTerm))
+      );
+    }
+    if (list.length === 0) {
+      full.innerHTML = `<div class="col-span-2 empty-state"><i class="fa-solid fa-box-open"></i><p>No hay productos que coincidan con tu búsqueda</p></div>`;
+      return;
+    }
+    full.innerHTML = list.map(p => {
+      const isOffer = p.cat === 'ofrezco';
+      return `
+      <div class="product-card p-2 flex flex-col items-start" onclick="${isOffer ? `openOferta(${p.id})` : `cotizar('${esc(p.nombre).replace(/'/g,"\\'")}')`}">
+        <img src="${p.img}" alt="${esc(p.nombre)}" class="w-full h-24 object-cover rounded-xl mb-1" loading="lazy">
+        <span class="font-semibold text-[12px] leading-tight">${esc(p.nombre)}</span>
+        <span class="badge-price text-[11px] mt-0.5">Q${p.precio}</span>
+        <span class="text-[10px] text-stone-500">${esc(p.tienda || 'Ofrezco')}</span>
+        <div class="flex gap-1 mt-1 w-full">
+          <button onclick="event.stopPropagation();cotizar('${esc(p.nombre).replace(/'/g,"\\'")}')" class="btn-primary text-[10px] py-1 px-2 flex-1 justify-center">Cotizar</button>
+          <button onclick="event.stopPropagation();window.open('${waLink(p.contacto || '50245551122', 'Hola, vi '+p.nombre+' en Sipacapa Conecta')}','_blank')" class="btn-outline text-[10px] py-1 px-2"><i class="fa-brands fa-whatsapp"></i></button>
+        </div>
+      </div>
+    `}).join('');
+  }
+
+  const filterMarketSearchImmediate = function() {
+    const activeChip = document.querySelector('#screen-marketplace .chip.chip-active');
+    const filter = activeChip ? activeChip.textContent.trim().toLowerCase() : 'all';
+    const filterMap = {
+      'todos': 'all',
+      'materiales': 'materiales',
+      'herramientas': 'herramientas',
+      'agro': 'agro',
+      'alimentos': 'alimentos',
+      'ofertas': 'ofertas',
+      'liquidación': 'liquidacion',
+      'próximo a vencer': 'proximo',
+      'ofrezco': 'ofrezco'
+    };
+    const cat = filterMap[filter] || 'all';
+    renderMarketplaceFull(cat);
+  };
+  // Debounced: evita re-renderizar la grilla en cada pulsación de tecla,
+  // solo lo hace 220ms después de que el usuario deja de escribir.
+  window.filterMarketSearch = debounce(filterMarketSearchImmediate, 220);
+
+  function renderBuses() {
+    const container = document.getElementById('busesList');
+    if (!container) return;
+    const routes = {};
+    AppData.buses.forEach(b => {
+      if (!routes[b.ruta]) routes[b.ruta] = [];
+      routes[b.ruta].push(b);
+    });
+    if (Object.keys(routes).length === 0) {
+      container.innerHTML = `<div class="empty-state"><i class="fa-solid fa-bus"></i><p>No hay horarios de buses disponibles</p></div>`;
+      return;
+    }
+    container.innerHTML = Object.keys(routes).map(route => `
+      <div class="bus-card">
+        <div class="flex items-center justify-between mb-2">
+          <span class="route"><i class="fa-solid fa-route mr-2 text-[#D6A233]"></i>${route}</span>
+          <span class="time-badge">${routes[route][0].empresa}</span>
+        </div>
+        <div class="space-y-2">
+          ${routes[route].map(b => `
+            <div class="flex items-center justify-between text-[13px] border-b border-gray-50 pb-2 last:border-0">
+              <span><i class="fa-regular fa-clock mr-1 text-stone-400"></i>${b.salida}</span>
+              <span><i class="fa-regular fa-clock mr-1 text-stone-400"></i>${b.llegada}</span>
+              <span class="font-semibold text-[#0f3b5e]">Q${b.precio}</span>
+              <span class="text-[10px] bg-[#eef5fa] px-2 py-0.5 rounded-full">${b.tipo || 'Directo'}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderDirectory() {
+    const list = getDirectoryList();
+    document.getElementById('dirCount').textContent = list.length;
+    const cat = CATEGORIES.find(c => c.id === state.dirCat);
+    document.getElementById('dirTitle').textContent = cat ? cat.label : 'Directorio';
+    const container = document.getElementById('directoryContainer');
+    if (list.length === 0) {
+      container.innerHTML = `<div class="empty-state"><i class="fa-solid fa-store-slash"></i><p>Aún no hay registros en esta categoría</p></div>`;
+      return;
+    }
+    container.innerHTML = `<div class="dir-grid">` + list.map(item => {
+      const isContacto = item.cat === 'contactos';
+      const img = item.img || 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=400&q=60';
+      const rating = item.rating || 4.5;
+      const desc = item.desc || 'Contacto disponible';
+      const nombre = item.nombre;
+      const tel = item.tel || '50200000000';
+      const tag = isContacto ? '📞 Contacto' : (item.cat ? CATEGORIES.find(c => c.id === item.cat)?.label || 'Servicio' : 'Servicio');
+      const direccion = item.direccion || 'Sipacapa';
+      const horario = item.horario || '8:00 AM - 6:00 PM';
+      return `
+        <div class="dir-card" onclick="${isContacto ? `contactar('${tel}','${nombre.replace(/'/g,"\\'")}')` : `openComercio(${item.id})`}">
+          <img src="${img}" alt="${nombre}" loading="lazy">
+          <div class="dir-info">
+            <h4>${nombre}</h4>
+            <p>${desc}</p>
+            <div class="flex items-center justify-between">
+              <span class="dir-rating"><i class="fa-solid fa-star"></i> ${rating}</span>
+              <span class="dir-tag">${tag}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('') + `</div>`;
+  }
+
+  function getDirectoryList() {
+    if (state.dirCat === 'contactos') return AppData.contactos;
+    if (state.dirCat === 'all') return [...AppData.comercios, ...AppData.contactos];
+    return AppData.comercios.filter(c => c.cat === state.dirCat);
+  }
+
+  function renderDirChips() {
+    const chips = document.getElementById('dirChips');
+    const all = [{id:'all', label:'Todos', icon:'fa-border-all'}, ...CATEGORIES];
+    chips.innerHTML = all.map(c => `
+      <button onclick="setDirCat('${c.id}')" data-chip="${c.id}"
+        class="chip ${state.dirCat === c.id ? 'chip-active' : 'bg-white text-stone-600'} flex-shrink-0 text-[11px] font-medium px-3 py-1.5 rounded-full shadow-sm flex items-center gap-1.5">
+        <i class="fa-solid ${c.icon} text-[10px]"></i>${c.label}
+      </button>
+    `).join('');
+  }
+
+  function renderFood() {
+    const container = document.getElementById('foodContainer');
+    const foodComercios = AppData.comercios.filter(c => c.cat === 'gastronomia');
+    if (foodComercios.length === 0) {
+      container.innerHTML = `<div class="empty-state"><i class="fa-solid fa-utensils"></i><p>No hay comedores registrados</p></div>`;
+      return;
+    }
+    container.innerHTML = foodComercios.map(c => `
+      <div class="business-card" onclick="openComercio(${c.id})">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style="background:${c.color}1f">
+            <i class="fa-solid ${c.icon} text-[16px]" style="color:${c.color}"></i>
+          </div>
+          <div class="flex-1">
+            <h3 class="font-semibold text-[13px]">${c.nombre}</h3>
+            <p class="text-[10.5px] text-stone-500">${c.desc}</p>
+            <p class="text-[10px] text-stone-400"><i class="fa-regular fa-clock mr-1"></i>${c.horario}</p>
+            <p class="text-[10px] text-stone-400"><i class="fa-solid fa-location-dot mr-1"></i>${c.direccion || 'Sipacapa'}</p>
+          </div>
+          <span class="text-[10px] text-yellow-500 font-semibold"><i class="fa-solid fa-star"></i> ${c.rating}</span>
+        </div>
+        <div class="mt-2 space-y-1">
+          ${c.menu.slice(0, 3).map(m => `
+            <div class="flex justify-between items-center bg-[#f8fafc] rounded-xl px-3 py-1.5">
+              <span class="text-[11.5px]">${m.item}</span>
+              <span class="font-bold text-[12px] text-[#B5432E]">Q${m.precio}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="flex gap-2 mt-2">
+          <button onclick="event.stopPropagation();showToast('Pedido a domicilio registrado', 'success')" class="btn-primary text-[10px] py-1.5 px-3 flex-1 justify-center">Pedir a domicilio</button>
+          <button onclick="event.stopPropagation();window.open('https://wa.me/${c.tel}','_blank')" class="btn-outline text-[10px] py-1.5 px-3"><i class="fa-brands fa-whatsapp"></i></button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderJobs() {
+    const content = document.getElementById('jobContent');
+    if (state.jobTab === 'cv') {
+      content.innerHTML = `
+        <div class="bg-white rounded-2xl p-4 mt-2 border border-eef2f6 shadow-sm">
+          <h4 class="font-semibold text-[14px]">Sube tu Curriculum Vitae</h4>
+          <p class="text-[11px] text-stone-500 mt-1">Completa tus datos y adjunta tu CV.</p>
+          <div class="mt-3 space-y-2">
+            <input type="text" placeholder="Nombre completo" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+            <input type="text" placeholder="Teléfono" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+            <input type="text" placeholder="Área de experiencia" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+            <textarea rows="3" placeholder="Breve descripción de tu experiencia" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] resize-none bg-[#f8fafc]"></textarea>
+            <button onclick="showToast('CV enviado a la bolsa de empleo', 'success')" class="btn-primary w-full justify-center"><i class="fa-regular fa-paper-plane"></i> Enviar CV</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+    const data = state.jobTab === 'employers' ? AppData.empleosPersonal : AppData.empleosBusco;
+    if (data.length === 0) {
+      content.innerHTML = `<div class="empty-state"><i class="fa-solid fa-briefcase"></i><p>No hay empleos disponibles en esta sección</p></div>`;
+      return;
+    }
+    content.innerHTML = data.map(e => `
+      <div class="business-card fade-in">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-lg bg-[#0f3b5e]/10 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid ${e.icon} text-[#0f3b5e] text-[14px]"></i>
+          </div>
+          <div class="flex-1">
+            <p class="text-[13px] font-semibold">${e.puesto}</p>
+            ${e.empresa ? '<p class="text-[10.5px] text-[#D6A233] font-medium">' + e.empresa + '</p>' : ''}
+            <p class="text-[11px] text-stone-500 mt-0.5">${e.detalle}</p>
+            <button onclick="showToast('Perfil enviado / contacto registrado', 'success')" class="mt-2 text-[11px] font-semibold text-[#0f3b5e]">
+              ${state.jobTab === 'employers' ? 'Postularme' : 'Contactar'} <i class="fa-solid fa-arrow-right ml-0.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderTransport() {
+    const list = document.getElementById('transportList');
+    let filteredDrivers = AppData.drivers;
+    if (state.transportFilter) {
+      filteredDrivers = AppData.drivers.filter(d => d.tipo === state.transportFilter);
+    }
+    if (filteredDrivers.length === 0) {
+      list.innerHTML = `<div class="empty-state"><i class="fa-solid fa-car-side"></i><p>No hay conductores registrados para este servicio</p></div>`;
+      return;
+    }
+    list.innerHTML = filteredDrivers.map(d => `
+      <div class="driver-card fade-in">
+        <div class="w-12 h-12 rounded-full bg-[#0f3b5e]/10 flex items-center justify-center flex-shrink-0">
+          <i class="fa-solid fa-user text-[#0f3b5e] text-[18px]"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between">
+            <p class="font-semibold text-[14px] text-slate-800">${d.nombre}</p>
+            <span class="text-[10px] text-yellow-500 font-semibold"><i class="fa-solid fa-star"></i> ${d.rating}</span>
+          </div>
+          <p class="text-[11px] text-stone-500"><i class="fa-solid fa-id-card mr-1"></i>${d.placa}</p>
+          <p class="text-[10px] text-stone-400"><i class="fa-solid fa-circle ${d.disponible ? 'text-green-500' : 'text-red-500'} text-[8px] mr-1"></i>${d.disponible ? 'Disponible' : 'Ocupado'}</p>
+        </div>
+        <div class="flex flex-col gap-1.5 flex-shrink-0">
+          <button onclick="solicitarTransporte('${d.nombre.replace(/'/g,"\\'")}', '${d.tipo}')" class="text-[10px] bg-[#0f3b5e] text-white px-3 py-1.5 rounded-full font-medium active:scale-95 transition">Solicitar</button>
+          <div class="flex gap-1">
+            <a href="https://wa.me/${d.telefono}?text=${encodeURIComponent('Hola '+d.nombre+', necesito un servicio de '+d.tipo+' en Sipacapa.')}" target="_blank" class="w-7 h-7 rounded-full bg-[#25D366] flex items-center justify-center active:scale-95 transition"><i class="fa-brands fa-whatsapp text-[12px] text-white"></i></a>
+            <a href="tel:+${d.telefono}" class="w-7 h-7 rounded-full bg-[#0f3b5e] flex items-center justify-center active:scale-95 transition"><i class="fa-solid fa-phone text-[12px] text-white"></i></a>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderProfile() {
+    const content = document.getElementById('profileContent');
+    if (!AppData.currentUser) {
+      content.innerHTML = `
+        <div class="empty-state">
+          <i class="fa-solid fa-user-slash"></i>
+          <p>No has iniciado sesión</p>
+          <button onclick="navigateTo('register')" class="btn-primary mt-4">Iniciar sesión / Registrarse</button>
+        </div>
+      `;
+      return;
+    }
+    const user = AppData.currentUser;
+    const misPublicaciones = AppData.muroPosts.filter(p => p.userId === user.id);
+    const misOfertas = AppData.ofrezcoPosts.filter(p => p.userId === user.id);
+
+    content.innerHTML = `
+      <div class="bg-white rounded-2xl p-4 border border-eef2f6 shadow-sm text-center">
+        <img src="${user.avatar}" class="profile-avatar mx-auto" alt="Avatar de ${esc(user.nombre)}">
+        <h3 class="font-bold text-[18px] mt-2">${esc(user.nombre)}</h3>
+        <p class="text-[12px] text-stone-500">${esc(user.email)}</p>
+        <p class="text-[12px] text-stone-500"><i class="fa-solid fa-phone mr-1"></i>${esc(user.telefono)}</p>
+        <p class="text-[13px] mt-2 text-stone-600">${esc(user.bio || 'Usuario de Sipacapa Conecta')}</p>
+        <button onclick="logoutUser()" class="btn-primary btn-primary-danger text-[11px] py-1.5 px-4 mt-3"><i class="fa-solid fa-sign-out-alt"></i> Cerrar sesión</button>
+      </div>
+
+      <div class="mt-4">
+        <h4 class="font-semibold text-[14px] text-[#0f3b5e]">Mis Publicaciones (${misPublicaciones.length})</h4>
+        ${misPublicaciones.length === 0 ? '<p class="text-[11px] text-stone-500">No has publicado nada</p>' : ''}
+        ${misPublicaciones.map(p => `
+          <div class="muro-card" onclick="openPublicacion(${p.id})">
+            <div class="flex-1">
+              <p class="text-[12.5px] font-semibold">${esc(p.titulo)}</p>
+              <div class="flex items-center gap-2 text-[10px] text-stone-500">
+                <span>${esc(p.fecha)}</span>
+                <span>·</span>
+                <span><i class="fa-regular fa-heart"></i> ${p.likes || 0}</span>
+              </div>
+            </div>
+            <button onclick="event.stopPropagation();eliminarPublicacion(${p.id})" class="text-red-500"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="mt-4">
+        <h4 class="font-semibold text-[14px] text-[#0f3b5e]">Mis Ofertas (${misOfertas.length})</h4>
+        ${misOfertas.length === 0 ? '<p class="text-[11px] text-stone-500">No has publicado ofertas</p>' : ''}
+        ${misOfertas.map(o => `
+          <div class="product-card p-2 flex items-center gap-3" onclick="openOferta(${o.id})">
+            <img src="${o.img}" alt="${esc(o.nombre)}" class="w-16 h-16 object-cover rounded-xl" loading="lazy">
+            <div class="flex-1">
+              <p class="font-semibold text-[12px]">${esc(o.nombre)}</p>
+              <span class="badge-price text-[10px]">Q${o.precio}</span>
+            </div>
+            <button onclick="event.stopPropagation();eliminarOferta(${o.id})" class="text-red-500"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="mt-4">
+        <h4 class="font-semibold text-[14px] text-[#0f3b5e]">Notificaciones (${AppData.notificaciones.filter(n => !n.read).length} no leídas)</h4>
+        <button onclick="markNotificationsRead()" class="text-[11px] text-[#0f3b5e] font-medium">Marcar todas como leídas</button>
+        ${AppData.notificaciones.length === 0 ? '<p class="text-[11px] text-stone-500">No hay notificaciones</p>' : ''}
+        ${AppData.notificaciones.map(n => `
+          <div class="notification-item ${n.read ? '' : 'unread'}">
+            <div class="icon"><i class="fa-solid ${n.icon}"></i></div>
+            <div class="content">
+              <p class="text">${esc(n.text)}</p>
+              <span class="time">${esc(n.time)}</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderRegister() {
+    const container = document.getElementById('registerContainer');
+    if (AppData.currentUser) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <i class="fa-solid fa-check-circle text-green-500"></i>
+          <p>Ya estás registrado como <strong>${esc(AppData.currentUser.nombre)}</strong></p>
+          <button onclick="navigateTo('profile')" class="btn-primary mt-4">Ir a mi perfil</button>
+        </div>
+      `;
+      return;
+    }
+    container.innerHTML = `
+      <div class="text-center my-4"><p class="text-sm text-slate-600">Únete a Sipacapa Conecta. Elige el tipo de cuenta.</p></div>
+      <div class="register-card" onclick="openRegisterModal('usuario')">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-[#0f3b5e]/10 flex items-center justify-center"><i class="fa-solid fa-user text-[#0f3b5e] text-2xl"></i></div>
+          <div><h3>Usuario Final</h3><p>Para personas que usan la app para comprar, pedir servicios y estar informados.</p></div>
+          <i class="fa-solid fa-chevron-right text-slate-400 ml-auto"></i>
+        </div>
+      </div>
+      <div class="register-card" onclick="openRegisterModal('negocio')">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-[#D6A233]/10 flex items-center justify-center"><i class="fa-solid fa-store text-[#D6A233] text-2xl"></i></div>
+          <div><h3>Negocio / Servicio</h3><p>Para comercios, emprendedores y prestadores de servicios.</p></div>
+          <i class="fa-solid fa-chevron-right text-slate-400 ml-auto"></i>
+        </div>
+      </div>
+      <div class="mt-4 p-4 bg-[#f1f6fa] rounded-2xl text-center text-xs text-slate-500">
+        <i class="fa-solid fa-shield-halved mr-1 text-[#0f3b5e]"></i> Tus datos están seguros.
+      </div>
+      <div class="footer-credit">DESARROLLADO POR HAXIOP-TECH</div>
+    `;
+  }
+
+  // ============================================================
+  // 6. ACCIONES CON VALIDACIÓN
+  // ============================================================
+  window.publicarMuro = function() {
+    if (!AppData.currentUser) {
+      showToast('Debes iniciar sesión para publicar', 'error');
+      return;
+    }
+    const input = document.getElementById('muroInput');
+    const errorEl = document.getElementById('muroInputError');
+    const tipo = document.getElementById('muroType').value;
+    const texto = input.value.trim();
+    
+    if (!texto) {
+      errorEl.classList.add('visible');
+      input.classList.add('input-error');
+      return;
+    }
+    errorEl.classList.remove('visible');
+    input.classList.remove('input-error');
+
+    const newPost = {
+      id: AppData.nextId.muro++,
+      userId: AppData.currentUser.id,
+      userName: AppData.currentUser.nombre,
+      tipo: tipo,
+      titulo: texto,
+      fecha: 'Hace un momento',
+      icon: tipo === 'Evento' ? 'fa-champagne-glasses' : tipo === 'Pregunta' ? 'fa-question-circle' : tipo === 'Ofrezco' ? 'fa-tag' : 'fa-comment',
+      likes: 0,
+      comments: []
+    };
+    AppData.muroPosts.unshift(newPost);
+    input.value = '';
+    addNotification(`Nueva publicación: "${texto}"`, 'fa-newspaper');
+    saveData();
+    renderCommunityFull();
+    renderMuroHome();
+    showToast('✅ Publicado en el muro comunitario', 'success');
+  };
+
+  window.eliminarPublicacion = function(id) {
+    if (!AppData.currentUser) return;
+    const post = AppData.muroPosts.find(p => p.id === id);
+    if (post && post.userId === AppData.currentUser.id) {
+      AppData.muroPosts = AppData.muroPosts.filter(p => p.id !== id);
+      saveData();
+      renderCommunityFull();
+      renderMuroHome();
+      renderProfile();
+      showToast('Publicación eliminada', 'info');
+    } else {
+      showToast('No tienes permiso para eliminar esta publicación', 'error');
+    }
+  };
+
+  window.eliminarOferta = function(id) {
+    if (!AppData.currentUser) return;
+    const offer = AppData.ofrezcoPosts.find(o => o.id === id);
+    if (offer && offer.userId === AppData.currentUser.id) {
+      AppData.ofrezcoPosts = AppData.ofrezcoPosts.filter(o => o.id !== id);
+      saveData();
+      renderMarketplaceFull('all');
+      renderMarketplaceFeed();
+      renderProfile();
+      showToast('Oferta eliminada', 'info');
+    } else {
+      showToast('No tienes permiso para eliminar esta oferta', 'error');
+    }
+  };
+
+  window.createOffer = function() {
+    if (!AppData.currentUser) {
+      showToast('Debes iniciar sesión para publicar una oferta', 'error');
+      return;
+    }
+    const title = document.getElementById('offerTitle');
+    const price = document.getElementById('offerPrice');
+    const desc = document.getElementById('offerDesc');
+    const img = document.getElementById('offerImg');
+    const category = document.getElementById('offerCategory');
+    const contacto = document.getElementById('offerContact');
+    
+    // Validate
+    let valid = true;
+    if (!title.value.trim()) {
+      document.getElementById('offerTitleError').classList.add('visible');
+      title.classList.add('input-error');
+      valid = false;
+    } else {
+      document.getElementById('offerTitleError').classList.remove('visible');
+      title.classList.remove('input-error');
+    }
+    if (!price.value) {
+      document.getElementById('offerPriceError').classList.add('visible');
+      price.classList.add('input-error');
+      valid = false;
+    } else {
+      document.getElementById('offerPriceError').classList.remove('visible');
+      price.classList.remove('input-error');
+    }
+    if (!valid) return;
+
+    const newOffer = {
+      id: AppData.nextId.oferta++,
+      userId: AppData.currentUser.id,
+      userName: AppData.currentUser.nombre,
+      nombre: title.value.trim(),
+      desc: desc.value.trim() || 'Sin descripción',
+      precio: parseFloat(price.value),
+      img: img.value.trim() || 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=400&q=60',
+      contacto: contacto.value.trim() || AppData.currentUser.telefono,
+      cat: 'ofrezco',
+      likes: 0,
+      comments: []
+    };
+    AppData.ofrezcoPosts.unshift(newOffer);
+    closeModal('modal-new-offer');
+    addNotification(`Nueva oferta: "${title.value.trim()}"`, 'fa-tag');
+    saveData();
+    renderMarketplaceFull('all');
+    renderMarketplaceFeed();
+    renderProfile();
+    showToast('✅ Oferta publicada exitosamente', 'success');
+  };
+
+  window.likePublicacion = function(id) {
+    if (!AppData.currentUser) {
+      showToast('Inicia sesión para dar like', 'error');
+      return;
+    }
+    const post = AppData.muroPosts.find(p => p.id === id);
+    if (post) {
+      post.likes = (post.likes || 0) + 1;
+      addNotification(`A ${post.userName} le gustó tu publicación`, 'fa-heart');
+      saveData();
+      renderCommunityFull();
+      renderMuroHome();
+      renderPublicacionModal(id);
+    }
+  };
+
+  window.likeOferta = function(id) {
+    if (!AppData.currentUser) {
+      showToast('Inicia sesión para dar like', 'error');
+      return;
+    }
+    const offer = AppData.ofrezcoPosts.find(o => o.id === id);
+    if (offer) {
+      offer.likes = (offer.likes || 0) + 1;
+      addNotification(`A ${offer.userName} le gustó tu oferta`, 'fa-heart');
+      saveData();
+      renderMarketplaceFull('all');
+      renderMarketplaceFeed();
+      renderOfertaModal(id);
+    }
+  };
+
+  window.comentarPublicacion = function(id) {
+    if (!AppData.currentUser) {
+      showToast('Inicia sesión para comentar', 'error');
+      return;
+    }
+    const input = document.getElementById('comentarioInput');
+    const texto = input.value.trim();
+    if (!texto) { showToast('Escribe un comentario', 'error'); return; }
+    const post = AppData.muroPosts.find(p => p.id === id);
+    if (post) {
+      if (!post.comments) post.comments = [];
+      post.comments.push({
+        id: AppData.nextId.comentario++,
+        userId: AppData.currentUser.id,
+        userName: AppData.currentUser.nombre,
+        text: texto,
+        time: 'Hace un momento'
+      });
+      input.value = '';
+      addNotification(`Nuevo comentario en tu publicación`, 'fa-comment');
+      saveData();
+      renderPublicacionModal(id);
+      renderCommunityFull();
+      renderMuroHome();
+    }
+  };
+
+  window.comentarOferta = function(id) {
+    if (!AppData.currentUser) {
+      showToast('Inicia sesión para comentar', 'error');
+      return;
+    }
+    const input = document.getElementById('comentarioOfertaInput');
+    const texto = input.value.trim();
+    if (!texto) { showToast('Escribe un comentario', 'error'); return; }
+    const offer = AppData.ofrezcoPosts.find(o => o.id === id);
+    if (offer) {
+      if (!offer.comments) offer.comments = [];
+      offer.comments.push({
+        id: AppData.nextId.comentario++,
+        userId: AppData.currentUser.id,
+        userName: AppData.currentUser.nombre,
+        text: texto,
+        time: 'Hace un momento'
+      });
+      input.value = '';
+      addNotification(`Nuevo comentario en tu oferta`, 'fa-comment');
+      saveData();
+      renderOfertaModal(id);
+      renderMarketplaceFull('all');
+      renderMarketplaceFeed();
+    }
+  };
+
+  // ============================================================
+  // 7. MODALES
+  // ============================================================
+  // Helper compartido: renderiza la lista de comentarios de una
+  // publicación o de una oferta (evita duplicar el mismo template
+  // dos veces, como ocurría antes).
+  function renderCommentsList(comments) {
+    if (!comments || comments.length === 0) {
+      return '<p class="text-[11px] text-stone-500">Sin comentarios aún</p>';
+    }
+    return comments.map(c => `
+      <div class="comment-item">
+        <div class="user">${esc(c.userName)} <span class="time">${esc(c.time)}</span></div>
+        <div class="text">${esc(c.text)}</div>
+      </div>
+    `).join('');
+  }
+
+  window.openPublicacion = function(id) {
+    renderPublicacionModal(id);
+    document.getElementById('modal-publicacion').classList.add('active');
+  };
+
+  function renderPublicacionModal(id) {
+    const post = AppData.muroPosts.find(p => p.id === id);
+    if (!post) return;
+    const content = document.getElementById('publicacionContent');
+    content.innerHTML = `
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-lg bg-[#0f3b5e]/10 flex items-center justify-center">
+          <i class="fa-solid ${post.icon || 'fa-comment'} text-[#0f3b5e] text-[16px]"></i>
+        </div>
+        <div>
+          <p class="font-semibold text-[15px]">${esc(post.titulo)}</p>
+          <div class="flex items-center gap-2 text-[10px] text-stone-500">
+            <span>${esc(post.userName)}</span>
+            <span>·</span>
+            <span>${esc(post.fecha)}</span>
+            <span class="bg-[#eef5fa] px-2 py-0.5 rounded-full">${esc(post.tipo || 'Aviso')}</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 my-3">
+        <button onclick="likePublicacion(${post.id})" class="like-btn ${post.likes > 0 ? 'liked' : ''}">
+          <i class="fa-solid fa-heart"></i> ${post.likes || 0}
+        </button>
+        <span class="text-[11px] text-stone-500"><i class="fa-regular fa-comment"></i> ${post.comments?.length || 0} comentarios</span>
+      </div>
+      <div class="mb-3">
+        <div class="flex gap-2">
+          <input id="comentarioInput" type="text" placeholder="Escribe un comentario..." maxlength="280" onkeydown="if(event.key==='Enter'){comentarPublicacion(${post.id})}" class="flex-1 p-2 rounded-xl border border-slate-200 text-[12px] bg-[#f8fafc]">
+          <button onclick="comentarPublicacion(${post.id})" class="btn-primary text-[11px] py-1.5 px-3">Comentar</button>
+        </div>
+      </div>
+      <div class="mt-2">
+        ${renderCommentsList(post.comments)}
+      </div>
+      <button onclick="closeModal('modal-publicacion')" class="btn-primary w-full justify-center mt-4"><i class="fa-solid fa-xmark"></i> Cerrar</button>
+    `;
+  }
+
+  window.openOferta = function(id) {
+    renderOfertaModal(id);
+    document.getElementById('modal-oferta').classList.add('active');
+  };
+
+  function renderOfertaModal(id) {
+    const offer = AppData.ofrezcoPosts.find(o => o.id === id);
+    if (!offer) return;
+    const content = document.getElementById('ofertaContent');
+    content.innerHTML = `
+      <img src="${offer.img}" alt="${esc(offer.nombre)}" class="w-full h-40 object-cover rounded-xl mb-3" loading="lazy">
+      <h3 class="font-bold text-[18px]">${esc(offer.nombre)}</h3>
+      <div class="flex items-center gap-2 text-[12px] text-stone-500">
+        <span>${esc(offer.userName)}</span>
+        <span>·</span>
+        <span>Q${offer.precio}</span>
+      </div>
+      <p class="text-[13px] text-stone-600 mt-2">${esc(offer.desc)}</p>
+      <div class="flex items-center gap-4 my-3">
+        <button onclick="likeOferta(${offer.id})" class="like-btn ${offer.likes > 0 ? 'liked' : ''}">
+          <i class="fa-solid fa-heart"></i> ${offer.likes || 0}
+        </button>
+        <span class="text-[11px] text-stone-500"><i class="fa-regular fa-comment"></i> ${offer.comments?.length || 0} comentarios</span>
+        <a href="${waLink(offer.contacto, 'Hola, vi tu oferta '+offer.nombre+' en Sipacapa Conecta')}" target="_blank" class="btn-primary text-[11px] py-1 px-3"><i class="fa-brands fa-whatsapp"></i> Contactar</a>
+      </div>
+      <div class="mb-3">
+        <div class="flex gap-2">
+          <input id="comentarioOfertaInput" type="text" placeholder="Escribe un comentario..." maxlength="280" onkeydown="if(event.key==='Enter'){comentarOferta(${offer.id})}" class="flex-1 p-2 rounded-xl border border-slate-200 text-[12px] bg-[#f8fafc]">
+          <button onclick="comentarOferta(${offer.id})" class="btn-primary text-[11px] py-1.5 px-3">Comentar</button>
+        </div>
+      </div>
+      <div class="mt-2">
+        ${renderCommentsList(offer.comments)}
+      </div>
+      <button onclick="closeModal('modal-oferta')" class="btn-primary w-full justify-center mt-4"><i class="fa-solid fa-xmark"></i> Cerrar</button>
+    `;
+  }
+
+  window.openComercio = function(id) {
+    const c = AppData.comercios.find(x => x.id === id);
+    if (!c) return;
+    const content = document.getElementById('comercioContent');
+    content.innerHTML = `
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0" style="background:${c.color}1f">
+          <i class="fa-solid ${c.icon} text-[22px]" style="color:${c.color}"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-[17px] leading-tight font-['Playfair_Display']">${c.nombre}</h3>
+          <p class="text-[11px] text-stone-500"><i class="fa-regular fa-clock mr-1"></i>${c.horario}</p>
+          <p class="text-[10px] text-yellow-500 font-semibold"><i class="fa-solid fa-star"></i> ${c.rating} · ${c.reviews} opiniones</p>
+        </div>
+      </div>
+      <p class="text-[12.5px] text-stone-600 mb-2">${c.desc}</p>
+      <p class="text-[12px] text-stone-500 mb-3"><i class="fa-solid fa-location-dot text-[#D6A233] mr-1"></i>${c.direccion || 'Sipacapa'}</p>
+      <div class="flex gap-2 mb-4">
+        <button onclick="window.open('https://www.google.com/maps/search/?api=1&query=${c.lat || 14.9},${c.lng || -91.6}','_blank')" class="flex-1 btn-primary text-[11px] py-2 justify-center"><i class="fa-solid fa-map-location-dot"></i> Cómo llegar</button>
+        <button onclick="window.open('https://wa.me/${c.tel}?text=${encodeURIComponent('Hola, vi tu negocio '+c.nombre+' en Sipacapa Conecta.')}','_blank')" class="flex-1 flex items-center justify-center gap-1 bg-[#25D366] text-white rounded-xl py-2 text-[11px] font-semibold active:scale-[.98] transition"><i class="fa-brands fa-whatsapp"></i>WhatsApp</button>
+      </div>
+      <div class="flex gap-2 mb-4">
+        <a href="tel:+${c.tel}" class="flex-1 flex items-center justify-center gap-1 bg-[#0f3b5e] text-white rounded-xl py-2 text-[11px] font-semibold active:scale-[.98] transition"><i class="fa-solid fa-phone"></i> Llamar</a>
+        <button onclick="closeModal('modal-comercio'); navigateTo('errands')" class="flex-1 flex items-center justify-center gap-1 border border-[#eef2f6] rounded-xl py-2 text-[11px] font-semibold text-[#1e293b] active:scale-[.98] transition"><i class="fa-solid fa-box text-[#B5432E]"></i> Mandado</button>
+      </div>
+      <h4 class="text-[11px] font-semibold text-stone-500 uppercase tracking-wide mb-2">Menú / Lista de precios</h4>
+      <div class="space-y-1.5 mb-2">
+        ${c.menu.map(m => `
+          <div class="flex items-center justify-between bg-[#f8fafc] rounded-xl px-3 py-2.5 border border-[#eef2f6]">
+            <span class="text-[12.5px]">${m.item}</span>
+            <span class="font-bold text-[13px] text-[#B5432E]">Q${m.precio}</span>
+          </div>
+        `).join('')}
+      </div>
+      <button onclick="closeModal('modal-comercio')" class="btn-primary w-full justify-center mt-2"><i class="fa-solid fa-xmark"></i> Cerrar</button>
+    `;
+    document.getElementById('modal-comercio').classList.add('active');
+  };
+
+  window.openMapModal = function() {
+    const container = document.getElementById('mapComercios');
+    const cercanos = AppData.comercios.slice(0, 8);
+    container.innerHTML = cercanos.map(c => `
+      <div class="flex items-center gap-3 p-2 bg-white rounded-xl border border-eef2f6 cursor-pointer" onclick="openComercio(${c.id}); closeModal('modal-mapa');">
+        <img src="${c.img}" class="w-12 h-12 object-cover rounded-lg" loading="lazy">
+        <div class="flex-1">
+          <p class="font-semibold text-[12px]">${c.nombre}</p>
+          <p class="text-[10px] text-stone-500"><i class="fa-solid fa-location-dot text-red-500"></i> ${c.direccion || 'Sipacapa'}</p>
+          <p class="text-[10px] text-stone-400">${c.desc}</p>
+        </div>
+        <i class="fa-solid fa-chevron-right text-stone-400"></i>
+      </div>
+    `).join('');
+    document.getElementById('modal-mapa').classList.add('active');
+  };
+
+  window.openNewOfferModal = function() {
+    if (!AppData.currentUser) {
+      showToast('Debes iniciar sesión para publicar una oferta', 'error');
+      return;
+    }
+    // Reset form and errors
+    document.getElementById('offerTitle').value = '';
+    document.getElementById('offerDesc').value = '';
+    document.getElementById('offerPrice').value = '';
+    document.getElementById('offerImg').value = '';
+    document.getElementById('offerContact').value = AppData.currentUser.telefono || '';
+    document.getElementById('offerTitleError').classList.remove('visible');
+    document.getElementById('offerPriceError').classList.remove('visible');
+    document.getElementById('offerTitle').classList.remove('input-error');
+    document.getElementById('offerPrice').classList.remove('input-error');
+    document.getElementById('modal-new-offer').classList.add('active');
+  };
+
+  window.cotizar = function(nombre) {
+    showToast('Solicitud de cotización enviada para "' + nombre + '"', 'success');
+  };
+
+  window.contactar = (tel, nombre) => {
+    showToast(`📞 Contactando a ${nombre}...`, 'info');
+    window.open(`https://wa.me/${tel}?text=${encodeURIComponent('Hola, vi tu perfil en Sipacapa Conecta.')}`, '_blank');
+  };
+
+  window.solicitarTransporte = (nombre, tipo) => {
+    showToast(`Solicitando servicio de ${tipo} con ${nombre}...`, 'info');
+    setTimeout(() => {
+      showToast(`✅ ${nombre} ha aceptado tu solicitud.`, 'success');
+      addNotification(`Tu solicitud de ${tipo} con ${nombre} ha sido aceptada`, 'fa-car');
+    }, 1800);
+  };
+
+  window.sendErrand = function() {
+    const desc = document.getElementById('errandDesc').value.trim();
+    if (!desc) { showToast('Escribe una breve descripción de tu encargo', 'error'); return; }
+    showToast('Mandado en cola - un mensajero lo tomará pronto', 'info');
+    document.getElementById('errandDesc').value = '';
+    addNotification('Tu mandado ha sido aceptado por un mensajero', 'fa-truck');
+    saveData();
+  };
+
+  // ============================================================
+  // 8. FILTROS Y NAVEGACIÓN
+  // ============================================================
+  window.filterMarket = (cat, el) => {
+    document.querySelectorAll('#screen-marketplace .chip').forEach(c => c.classList.remove('chip-active'));
+    if (el) el.classList.add('chip-active');
+    renderMarketplaceFull(cat);
+  };
+
+  window.setDirCat = (catId) => {
+    state.dirCat = catId;
+    renderDirChips();
+    renderDirectory();
+  };
+
+  window.openDirectorio = (catId) => {
+    state.dirCat = catId;
+    navigateTo('directory');
+    renderDirChips();
+    renderDirectory();
+  };
+
+  window.filterTransport = function(tipo) {
+    state.transportFilter = tipo;
+    renderTransport();
+  };
+
+  window.switchJobTab = (tab) => {
+    state.jobTab = tab;
+    document.querySelectorAll('.tab-toggle button').forEach(b => b.classList.remove('active'));
+    document.querySelector('.tab-toggle button[data-tab="' + tab + '"]').classList.add('active');
+    renderJobs();
+  };
+
+  window.navigateTo = function(screen) {
+    const screens = ['home', 'buses', 'directory', 'marketplace', 'food', 'jobs', 'transport', 'errands', 'community', 'profile', 'register'];
+    screens.forEach(s => {
+      const el = document.getElementById('screen-' + s);
+      if (el) el.classList.remove('active');
+    });
+    const el = document.getElementById('screen-' + screen);
+    if (el) el.classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const navBtn = document.querySelector('.nav-item[data-nav="' + screen + '"]');
+    if (navBtn) navBtn.classList.add('active');
+    state.currentScreen = screen;
+    // Render content
+    if (screen === 'buses') renderBuses();
+    if (screen === 'directory') { renderDirChips(); renderDirectory(); }
+    if (screen === 'marketplace') renderMarketplaceFull('all');
+    if (screen === 'food') renderFood();
+    if (screen === 'jobs') renderJobs();
+    if (screen === 'transport') renderTransport();
+    if (screen === 'community') renderCommunityFull();
+    if (screen === 'profile') renderProfile();
+    if (screen === 'register') renderRegister();
+  };
+
+  window.closeModal = function(id) {
+    document.getElementById(id).classList.remove('active');
+  };
+
+  // ============================================================
+  // 9. REGISTRO / LOGIN MODAL
+  // ============================================================
+  window.openRegisterModal = (tipo) => {
+    const modal = document.getElementById('modal-registro');
+    const content = document.getElementById('registerContent');
+    const esUsuario = tipo === 'usuario';
+    if (esUsuario) {
+      content.innerHTML = `
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-xl bg-[#0f3b5e]/10 flex items-center justify-center">
+            <i class="fa-solid fa-user text-[20px] text-[#0f3b5e]"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-[17px] font-['Playfair_Display']">Registro de Usuario</h3>
+            <p class="text-[11px] text-stone-500">Crea tu cuenta para acceder a todos los servicios</p>
+          </div>
+        </div>
+        <div class="space-y-3">
+          <input id="regNombre" type="text" placeholder="Nombre completo" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+          <input id="regEmail" type="email" placeholder="Correo electrónico" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+          <input id="regPassword" type="password" placeholder="Contraseña" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+          <input id="regTelefono" type="text" placeholder="Teléfono" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+          <button onclick="handleRegister()" class="btn-primary w-full justify-center"><i class="fa-regular fa-paper-plane"></i> Registrarme</button>
+          <p class="text-[10px] text-stone-400 text-center">¿Ya tienes cuenta? <span class="text-[#0f3b5e] font-semibold cursor-pointer" onclick="showLoginForm()">Iniciar sesión</span></p>
+        </div>
+      `;
+    } else {
+      content.innerHTML = `
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-xl bg-[#D6A233]/10 flex items-center justify-center">
+            <i class="fa-solid fa-store text-[20px] text-[#D6A233]"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-[17px] font-['Playfair_Display']">Registro de Negocio</h3>
+            <p class="text-[11px] text-stone-500">Registra tu negocio y llega a más clientes</p>
+          </div>
+        </div>
+        <div class="space-y-3">
+          <input id="regNombre" type="text" placeholder="Nombre del negocio" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+          <input id="regEmail" type="email" placeholder="Correo electrónico" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+          <input id="regPassword" type="password" placeholder="Contraseña" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+          <input id="regTelefono" type="text" placeholder="Teléfono" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+          <input type="text" placeholder="Categoría (ej. Ferretería, Comedor)" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+          <input type="text" placeholder="Dirección" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+          <button onclick="handleRegister()" class="btn-primary w-full justify-center"><i class="fa-regular fa-paper-plane"></i> Registrarme</button>
+          <p class="text-[10px] text-stone-400 text-center">¿Ya tienes cuenta? <span class="text-[#0f3b5e] font-semibold cursor-pointer" onclick="showLoginForm()">Iniciar sesión</span></p>
+        </div>
+      `;
+    }
+    modal.classList.add('active');
+  };
+
+  window.showLoginForm = function() {
+    const content = document.getElementById('registerContent');
+    content.innerHTML = `
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 rounded-xl bg-[#0f3b5e]/10 flex items-center justify-center">
+          <i class="fa-solid fa-sign-in-alt text-[20px] text-[#0f3b5e]"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-[17px] font-['Playfair_Display']">Iniciar Sesión</h3>
+          <p class="text-[11px] text-stone-500">Accede a tu cuenta</p>
+        </div>
+      </div>
+      <div class="space-y-3">
+        <input id="loginEmail" type="email" placeholder="Correo electrónico" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+        <input id="loginPassword" type="password" placeholder="Contraseña" class="w-full p-3 rounded-xl border border-slate-200 text-[13px] bg-[#f8fafc]">
+        <button onclick="handleLogin()" class="btn-primary w-full justify-center"><i class="fa-solid fa-arrow-right-to-bracket"></i> Iniciar sesión</button>
+        <p class="text-[10px] text-stone-400 text-center">¿No tienes cuenta? <span class="text-[#0f3b5e] font-semibold cursor-pointer" onclick="openRegisterModal('usuario')">Registrarme</span></p>
+      </div>
+    `;
+  };
+
+  window.handleRegister = function() {
+    const nombre = document.getElementById('regNombre').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value.trim();
+    const telefono = document.getElementById('regTelefono').value.trim();
+    if (!nombre || !email || !password || !telefono) {
+      showToast('Completa todos los campos', 'error');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showToast('Ingresa un correo electrónico válido', 'error');
+      return;
+    }
+    if (password.length < 6) {
+      showToast('La contraseña debe tener al menos 6 caracteres', 'error');
+      return;
+    }
+    if (registerUser(nombre, email, password, telefono)) {
+      closeModal('modal-registro');
+    }
+  };
+
+  window.handleLogin = function() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
+    if (!email || !password) {
+      showToast('Completa todos los campos', 'error');
+      return;
+    }
+    if (loginUser(email, password)) {
+      closeModal('modal-registro');
+    }
+  };
+
+  // ============================================================
+  // 10. TOAST, DARK MODE, EMERGENCIAS, CLOCK
+  // ============================================================
+  function showToast(msg, type = 'info') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast';
+    if (type === 'success') t.classList.add('toast-success');
+    else if (type === 'error') t.classList.add('toast-error');
+    else t.classList.add('toast-info');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2600);
+  }
+  window.showToast = showToast;
+
+  window.toggleDark = function() {
+    document.getElementById('app').classList.toggle('dark');
+    state.dark = !state.dark;
+    localStorage.setItem('sipacapa-dark', state.dark ? 'true' : 'false');
+  };
+
+  window.callNumber = function(num) {
+    window.location.href = 'tel:+502' + num;
+  };
+
+  window.openEmergency = function() {
+    document.getElementById('modal-emergencia').classList.add('active');
+  };
+
+  // Live clock
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('liveClock').textContent = h + ':' + m;
+  }
+  setInterval(updateClock, 10000);
+  updateClock();
+
+  // ============================================================
+  // 11. BANNER
+  // ============================================================
+  let bannerIndex = 0;
+  const track = document.getElementById('bannerTrack');
+  const dots = document.querySelectorAll('#banner .absolute .w-2');
+  setInterval(() => {
+    bannerIndex = (bannerIndex + 1) % 5;
+    track.style.transform = 'translateX(-' + (bannerIndex * 100) + '%)';
+    dots.forEach((d, i) => d.classList.toggle('bg-white/80', i === bannerIndex));
+  }, 4000);
+
+  // ============================================================
+  // 12. INICIALIZACIÓN
+  // ============================================================
+  initDefaultData();
+
+  // Restore dark mode
+  if (localStorage.getItem('sipacapa-dark') === 'true') {
+    document.getElementById('app').classList.add('dark');
+    state.dark = true;
+  }
+
+  // Restore session
+  if (AppData.currentUser) {
+    updateNavBadge();
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
